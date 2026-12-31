@@ -61,13 +61,13 @@ function plate() {
   return e;
 }
 
-/** mode "fan": all four spread out. mode "reel": progress() 0..3 brings one tier at a time to the front. mode "macro": progress() 0..1 pulls back from the Black card. */
+/** mode "fan": all four spread out. mode "reel": progress() 0..3 brings one tier at a time to the front. mode "macro": progress() 0..1 turns the Black card, always whole and in frame. */
 export function mountCards(host: HTMLElement, mode: "fan" | "reel" | "macro", progress: () => number, onReady: () => void) {
   const macro = mode === "macro", dark = mode !== "fan", calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const r = new T.WebGLRenderer({ antialias: true, alpha: true });
   r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = dark ? 1.1 : 1;
   r.shadowMap.enabled = !dark; r.shadowMap.type = T.PCFSoftShadowMap;
-  const scene = new T.Scene(), env = studio(r, dark); scene.environment = env;
+  const scene = new T.Scene(), env = studio(r, dark); scene.environment = env; if (macro) scene.environmentRotation.x = 0.35; // lets light sweep across the brushed face as it turns
   const cam = new T.PerspectiveCamera(24, 1, 0.1, 200);
   const sun = new T.DirectionalLight(0xffffff, 1.2);
   sun.position.set(-7, 14, 12); sun.castShadow = !dark; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 8; sun.shadow.bias = -0.0008;
@@ -87,7 +87,7 @@ export function mountCards(host: HTMLElement, mode: "fan" | "reel" | "macro", pr
   const size = () => {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); cam.aspect = w / h;
-    cam.position.set(0, dark ? 0 : 1.2, dark ? Math.max(20, 27 / cam.aspect) : 37 * 1.4); cam.lookAt(0, dark ? 0 : 0.3, 0); cam.updateProjectionMatrix();
+    cam.position.set(0, dark ? 0 : 1.2, macro ? Math.max(18, 23.5 / cam.aspect) : dark ? Math.max(20, 27 / cam.aspect) : 37 * 1.4); cam.lookAt(0, dark ? 0 : 0.3, 0); cam.updateProjectionMatrix();
   };
   const move = (e: PointerEvent) => { px = (e.clientX / innerWidth) * 2 - 1; py = (e.clientY / innerHeight) * 2 - 1; };
   const frame = (now: number) => {
@@ -96,8 +96,8 @@ export function mountCards(host: HTMLElement, mode: "fan" | "reel" | "macro", pr
     const e = 1 - Math.exp(-dt * 5); mx += (px - mx) * e; my += (py - my) * e; cur += (progress() - cur) * (1 - Math.exp(-dt * 7));
     if (macro) {
       const m = cards[0], k = cur * cur * (3 - 2 * cur), sway = calm ? 0 : Math.sin(t * 0.45);
-      const wide = innerWidth > 820, x = wide ? Math.min(6, cam.aspect * 2.85) : 0; m.position.set(x - (1 - k) * (wide ? 0.6 : 1), (1 - k) * (wide ? -0.4 : -0.3), k * (wide ? -2.5 : 0) + (1 - k) * (wide ? 5.5 : 4));
-      m.rotation.set(-0.95 + k * 0.6 + my * 0.08 + sway * 0.05, 0.75 - k * 1.05 + mx * 0.22 + sway * 0.09, 0.42 - k * 0.3);
+      m.position.set(0, sway * 0.08, 0);
+      m.rotation.set(-0.34 + k * 0.16 + my * 0.08 + sway * 0.03, 0.62 - k * 0.96 + mx * 0.18 + sway * 0.05, 0.16 - k * 0.1);
     } else if (dark) cards.forEach((m, i) => {
       const o = i - cur, a = Math.abs(o); m.visible = a < 0.97;
       m.position.set(o * 1.4, -o * 9.5, -a * 5);

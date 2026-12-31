@@ -91,7 +91,7 @@ function Fees() {
 let lenis: Lenis | null = null;
 const glide = (y: number) => (lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y }));
 const STEPS = [["Get an invitation", "TMX accounts open by referral. Use the code from the member who invited you."], ["Choose a membership", "Core, Signature, Gold or Black. Most applications are reviewed in 1 to 3 business days."], ["Fund it and spend", "Wire money to your IBAN, load your card and start using it."]];
-/** The ending: three lines that light as you scroll, beside the Black card in close-up. */
+/** The ending: three lines that light as you scroll, beside the Black card. */
 function Open() {
   const ref = useRef<HTMLElement>(null), still = useReducedMotion(), { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] }), [i, setI] = useState(0);
   useEffect(() => p.on("change", (v) => setI(Math.min(2, Math.floor(v * 3)))), [p]);
