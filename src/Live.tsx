@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useTransform } from "motion/react";
 import { useScroll } from "./scroll";
 import { Magnetic } from "./ui/magnetic";
-import Headline from "./Headline";
+import Headline, { Welcome } from "./Headline";
 import Routes from "./Routes";
 import { Money, usd } from "./parts";
 
@@ -35,7 +35,7 @@ export function Account() {
 export default function Hero() {
   return <section className="hero4 world4 rel" data-light="50,82,.55|50,72,.55"><Routes />
     <div className="w"><Headline text="Finally, a platform for people who take banking seriously." />
-      <p className="welc">Welcome to TMX Global.</p><p className="lead">Global accounts, cards and an OTC desk, built for serious money.</p>
+      <Welcome /><p className="lead">Global accounts, cards and an OTC desk, built for serious money.</p>
       <div className="act"><Magnetic intensity={0.25} range={120}><a className="btn white" href="/#open">Open an account</a></Magnetic><a className="txt" href="#cards">See the cards</a></div></div><p className="eg">Example payments</p></section>;
 }
 /** The live example account, tilting flat as it scrolls into view. */

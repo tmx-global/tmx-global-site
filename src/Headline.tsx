@@ -54,3 +54,8 @@ export default function Headline({ text }: { text: string }) {
   }, []);
   return <h1 ref={ref} className="focus" data-on={on || undefined}>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span>{w}</span></Fragment>)}</h1>;
 }
+/** The line under the headline. It waits for the headline to lock, then lands letter by letter while two fine lines draw outward. */
+export function Welcome() {
+  let n = 0; const letters = (t: string) => t.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<i>{[...w].map((c, k) => <i key={k} style={{ animationDelay: `${0.1 + n++ * 0.032}s` }}>{c}</i>)}</i></Fragment>);
+  return <p className="welc"><span className="sr">Welcome to TMX Global.</span><span className="wl" aria-hidden="true">{letters("Welcome to")} <b>{letters("TMX Global.")}</b></span></p>;
+}
