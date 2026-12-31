@@ -7,6 +7,7 @@ import { geoArea, geoContains, geoGraticule10, geoInterpolate, geoPath, geoProje
 import { feature } from "topojson-client";
 import topo from "world-atlas/countries-110m.json";
 import raw from "./data.json";
+import { mountRelief } from "./relief";
 
 type C = { n: string; a: string; c: string; id: string; p: number[]; s: number; x?: number };
 const LIST = raw as C[];
@@ -60,11 +61,11 @@ export default function World() {
       for (const t of TINY) { const a = proj(t.p); if (a && Math.hypot(a[0] - mx, a[1] - my) < 6 && Math.cos(((t.p[0] - at[0]) * Math.PI) / 180) > 0.5) return { n: t.n, c: t, f: SHAPES.find((f: any) => own(f) === t) }; }
       const f = SHAPES.find((f: any) => geoContains(f, at)); return f ? { n: own(f)?.n ?? f.properties.name, c: own(f), f } : null;
     };
-    // Real mountains, valleys, rivers and lakes, drawn as light and shade. The picture runs from 84 north to 58 south.
-    const relief = new Image(); relief.onload = () => { key = view = ""; }; relief.src = innerWidth * Math.min(2, devicePixelRatio || 1) > 1500 ? "/terrain.webp" : "/terrain-s.webp";
+    // Real mountains, valleys, rivers and lakes as soft light and shade, on the globe and on the map.
+    const relief = mountRelief(innerWidth * Math.min(2, devicePixelRatio || 1) > 1500 ? "/terrain.webp" : "/terrain-s.webp", () => { key = view = ""; });
     // While the map lies still, its base and its terrain are drawn once and reused.
     const sheet = () => { const e = document.createElement("canvas"); return { e, x: e.getContext("2d")! }; }, base = sheet(), top = sheet();
-    let view = "", ready = false, shapes: Path2D[] = [], big: Path2D[] = [], isles: Path2D[] = [];
+    let pace = 16, light = 1, view = "", ready = false, shapes: Path2D[] = [], big: Path2D[] = [], isles: Path2D[] = [];
     let vx = 0, vy = 0, lift = 0, held: Hit | null = null;
     const move = (e: PointerEvent) => { if (e.pointerType === "touch") return; mx = e.offsetX; my = e.offsetY; const b = c.parentElement!.getBoundingClientRect(); vx = e.clientX - b.left; vy = e.clientY - b.top; }, leave = () => { mx = my = -1; };
     // Tap or click picks the country under it, open water clears the choice.
@@ -109,10 +110,11 @@ export default function World() {
       const land: [Path2D, string, string, string][] = [[shapes[0], s ? "#143b5e" : "#2a80c8", "#0c3157", "#07172a"], [shapes[1], s ? "#16273a" : "#2c425b", "#111e2e", "#07172a"], [shapes[2], "#15263a", "#0d1826", "#07172a"]];
       const at = (y: number, f: () => void) => { g.save(); g.translate(0, y); f(); g.restore(); };
       const under = (g: CanvasRenderingContext2D) => { const at = (y: number, f: () => void) => { g.save(); g.translate(0, y); f(); g.restore(); }; g.fillStyle = "#02070e"; for (const [y, a] of [[deep + 22, 0.22], [deep + 13, 0.3], [deep + 6, 0.4]]) { g.globalAlpha = a * flat; at(y, () => big.forEach((b) => g.fill(b))); } g.globalAlpha = 1; for (let y = deep; y > 0; y -= 1.5) at(y, () => land.forEach((l, i) => { g.fillStyle = l[2]; g.fill(big[i]); if (y <= 2.5) g.fill(isles[i]); })); };
-      // The land rises as the globe finishes unrolling. By then the map is a plain grid of degrees, so the picture fits it exactly.
-      const rise = relief.complete && relief.naturalWidth ? clamp(1 - k / 0.05) * clamp(1 - Math.abs(lat) / 2) : 0, deg = (R * Math.PI) / 180, [ox, oy] = [w * 0.5 + cx, h * (slim ? 0.67 : 0.47) + cy + (1 - k) * (R / zoom) * 0.12];
-      const terrain = (g: CanvasRenderingContext2D, shape: Path2D, a: number, y = 0) => { if (rise < 0.01) return; g.save(); g.translate(0, y); g.clip(shape); g.globalAlpha = rise * a; for (const t of [-360, 0, 360]) { const x = ox + (t - 180 - lon) * deg; if (x < w && x + 360 * deg > 0) g.drawImage(relief, x, oy - (84 - lat) * deg, 360 * deg, 142 * deg); } g.restore(); };
-      const hills = (g: CanvasRenderingContext2D) => { terrain(g, shapes[0], s ? 0.55 : 1); terrain(g, shapes[1], 0.6); terrain(g, shapes[2], 0.6); };
+      // While the globe turns, the terrain is drawn at normal rather than double sharpness, which nobody can see in motion. If frames run slow it goes lighter still.
+      if (k > 0.02) pace += (dt * 1000 - pace) * 0.08; if (pace > 27) light = 0.5;
+      const m = k > 0.02 ? Math.min(d, 1) * light : d, rise = relief.draw(Math.round(w * m), Math.round(h * m), (w * 0.5 + cx) * m, (h * (slim ? 0.67 : 0.47) + cy + (1 - k) * (R / zoom) * 0.12) * m, R * m, k, lon, lat);
+      const terrain = (g: CanvasRenderingContext2D, shape: Path2D, a: number, y = 0) => { if (!rise) return; g.save(); g.translate(0, y); g.clip(shape); g.globalAlpha = a; g.drawImage(relief.e, 0, 0, w, h); g.restore(); };
+      const hills = (g: CanvasRenderingContext2D) => { if (deep <= 0.5 && !s) { const all = new Path2D(); shapes.forEach((x) => all.addPath(x)); terrain(g, all, 0.9); return; } terrain(g, shapes[0], s ? 0.65 : 1); terrain(g, shapes[1], 0.7); terrain(g, shapes[2], 0.7); };
       if (steady && !ready && deep > 0.5) { for (const [o, f] of [[base, under], [top, hills]] as const) { o.x.setTransform(1, 0, 0, 1, 0, 0); o.x.clearRect(0, 0, c.width, c.height); o.x.setTransform(d, 0, 0, d, 0, 0); f(o.x); } ready = true; }
       if (deep > 0.5) { if (ready) g.drawImage(base.e, 0, 0, w, h); else under(g); }
       // Light travels slowly across the supported countries.
@@ -149,7 +151,7 @@ export default function World() {
     };
     const ro = new ResizeObserver(size); ro.observe(c); size();
     const io = new IntersectionObserver((all) => { const x = all[all.length - 1]; on = x.isIntersecting; if (on && !id) { last = performance.now(); id = requestAnimationFrame(frame); } }); io.observe(c);
-    return () => { c.removeEventListener("pointermove", move); c.removeEventListener("pointerleave", leave); c.removeEventListener("click", click); on = false; cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); };
+    return () => { c.removeEventListener("pointermove", move); c.removeEventListener("pointerleave", leave); c.removeEventListener("click", click); on = false; cancelAnimationFrame(id); ro.disconnect(); relief.stop(); io.disconnect(); };
   }, [p, still]);
 
   const show = open && !!q && hits.length > 0;
