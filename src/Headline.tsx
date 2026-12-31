@@ -1,5 +1,5 @@
-// The home headline. Small squares fly in and lock together into the letters, left to right. Once whole, the letters stay solid
-// and a band of light crosses them every few seconds, with a glow under the mouse.
+// The home headline. Small squares fly in and lock together into the letters, left to right. Once whole, the letters stay solid,
+// a fine line draws itself under the last two words, and light runs along it every few seconds.
 // The entrance follows the "assemble" intro of Tech Text from React Bits, redrawn here over real, wrapping text.
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 const TIME = 2200, PAD = 90;
@@ -46,11 +46,11 @@ export default function Headline({ text }: { text: string }) {
   const ref = useRef<HTMLHeadingElement>(null), [on, setOn] = useState(false);
   useLayoutEffect(() => {
     const h = ref.current!, words = [...h.querySelectorAll<HTMLElement>("span")]; let gone = false, stop = () => {};
-    const place = () => { h.style.setProperty("--w", `${h.offsetWidth}px`); words.forEach((w) => { w.style.setProperty("--l", `${w.offsetLeft}px`); w.style.setProperty("--t", `${w.offsetTop}px`); }); };
-    const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; const b = h.getBoundingClientRect(); h.style.setProperty("--mx", `${e.clientX - b.left}px`); h.style.setProperty("--my", `${e.clientY - b.top}px`); };
+    // The line sits under the last two words, or under the last one if they wrap apart.
+    const place = () => { const z = words.at(-1)!, y = words.at(-2)!, a = y.offsetTop === z.offsetTop ? y : z; h.style.setProperty("--ux", `${a.offsetLeft}px`); h.style.setProperty("--uw", `${z.offsetLeft + z.offsetWidth - a.offsetLeft}px`); h.style.setProperty("--uy", `${z.offsetTop + z.offsetHeight}px`); };
     const ro = new ResizeObserver(place), io = new IntersectionObserver((all) => { const e = all[all.length - 1]; h.toggleAttribute("data-away", !e.isIntersecting); }); ro.observe(h); io.observe(h);
-    document.fonts.ready.then(() => { if (gone) return; place(); if (matchMedia("(prefers-reduced-motion: reduce)").matches) setOn(true); else stop = assemble(h, words, () => setOn(true)); }); addEventListener("pointermove", move, { passive: true });
-    return () => { gone = true; stop(); ro.disconnect(); io.disconnect(); removeEventListener("pointermove", move); };
+    document.fonts.ready.then(() => { if (gone) return; place(); if (matchMedia("(prefers-reduced-motion: reduce)").matches) setOn(true); else stop = assemble(h, words, () => setOn(true)); });
+    return () => { gone = true; stop(); ro.disconnect(); io.disconnect(); };
   }, []);
   return <h1 ref={ref} className="focus" data-on={on || undefined}>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span>{w}</span></Fragment>)}</h1>;
 }
