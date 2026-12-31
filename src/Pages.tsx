@@ -30,7 +30,7 @@ export function Faq({ keys = ["who", "time", "cost", "crypto", "phone", "where",
     <div>{keys.map((k) => <div className="qa" key={k}><h3><button aria-expanded={on === k} aria-controls={`a-${k}`} onClick={() => setOn(on === k ? null : k)}>{ALL[k][0]}<i /></button></h3>
       <motion.div id={`a-${k}`} initial={false} animate={{ height: on === k ? "auto" : 0, opacity: on === k ? 1 : 0, visibility: on === k ? "visible" : "hidden" }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} style={{ overflow: "hidden" }}><p>{ALL[k][1]}</p></motion.div></div>)}</div></div></section>;
 }
-/** The ending of every inner page: the card stands up, swings open and lights the floor. */
+/** The ending of most inner pages: the card stands up, swings open and lights the floor. */
 export function Join({ h }: { h: string }) { const ref = useRef<HTMLElement>(null), v = useArrive(ref), hot = useRef(false); return <section className="join doorj rel" data-light="50,40,.35" ref={ref}><Doorway at={() => v.current * (hot.current ? 1 : 0.62)} /><div className="w"><h2>{h}</h2><a className="btn white" href="/#open" onPointerEnter={() => (hot.current = true)} onPointerLeave={() => (hot.current = false)} onFocus={() => (hot.current = true)} onBlur={() => (hot.current = false)}>Open an account</a></div></section>; }
 export const Grid = ({ names, cap }: { names: string[]; cap: string }) => <div className="scroll" tabIndex={0} role="region" aria-label={cap}><table><caption>{cap}</caption><thead><tr><th scope="col">Fee</th>{COLS.map((c) => <th scope="col" key={c}>{c}</th>)}</tr></thead><tbody>{names.map((n) => <tr key={n}><th scope="row">{n}</th>{row(n).map((x, i) => <td key={i}>{x}</td>)}</tr>)}</tbody></table></div>;
 
@@ -39,7 +39,7 @@ export const AccountsPage = () => <main>
     <p className="lead">Your global IBAN takes international wires. Your eWallet, crypto wallet and card sit behind the same login.</p><div className="act"><a className="btn white" href="/#open">Open an account</a><a className="txt" href="/fees">See the fees</a></div><Tilted /></div></section>
   <Pockets /><Features />
   <section className="band tbl" data-light="30,50,.45"><div className="w"><Grid cap="Account fees by membership" names={["E-wallet monthly fee", "E-wallet activation and KYC, one time", "Digital asset wallet", "E-wallet to digital assets", "Transfer to another member"]} /><p className="note">Percentage fees apply to the transaction value. Fees can change with notice.</p></div></section>
-  <Faq keys={["who", "time", "crypto", "size"]} /><Join h="Give your money one address" /></main>;
+  <Faq keys={["who", "time", "crypto", "size"]} /><section className="join calmj rel" data-light="50,60,.7"><div className="w"><h2>Give your money one address</h2><a className="btn white" href="/#open">Open an account</a></div></section></main>;
 
 const CMP: [string, string[]][] = [["Activation, one time", COLS.map((c) => PRICE[c as keyof typeof PRICE])], ["Load card", row("Load card")], ["ATM withdrawal", row("ATM withdrawal")], ["Card monthly fee", row("Card monthly fee")], ["OTC desk", row("OTC desk")]];
 export const CardsPage = ({ fan }: { fan: ReactNode }) => { const [k, setK] = useState(0); return <main>
