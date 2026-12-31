@@ -35,7 +35,7 @@ export function Account() {
 export default function Hero() {
   return <section className="hero4 world4 rel" data-light="50,82,.55|50,72,.55"><Routes />
     <div className="w"><SplitText tag="h1" text="Finally, a platform for people who take banking seriously." splitType="words" effect="rise" trigger="load" delay={60} duration={1} textAlign="center" />
-      <p className="welc">Welcome to TMX Global.</p><p className="lead">An IBAN in your name, a card in your pocket and a desk for large trades. All in one account.</p>
+      <p className="welc">Welcome to TMX Global.</p><p className="lead">Global accounts, cards and an OTC desk, built for serious money.</p>
       <div className="act"><Magnetic intensity={0.25} range={120}><a className="btn white" href="/#open">Open an account</a></Magnetic><a className="txt" href="#cards">See the cards</a></div></div><p className="eg">Example payments</p></section>;
 }
 /** The live example account, tilting flat as it scrolls into view. */
