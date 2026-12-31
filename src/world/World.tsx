@@ -117,10 +117,14 @@ export default function World() {
       const hills = (g: CanvasRenderingContext2D) => { if (deep <= 0.5 && !s) { const all = new Path2D(); shapes.forEach((x) => all.addPath(x)); terrain(g, all, 0.9); return; } terrain(g, shapes[0], s ? 0.65 : 1); terrain(g, shapes[1], 0.7); terrain(g, shapes[2], 0.7); };
       if (steady && !ready && deep > 0.5) { for (const [o, f] of [[base, under], [top, hills]] as const) { o.x.setTransform(1, 0, 0, 1, 0, 0); o.x.clearRect(0, 0, c.width, c.height); o.x.setTransform(d, 0, 0, d, 0, 0); f(o.x); } ready = true; }
       if (deep > 0.5) { if (ready) g.drawImage(base.e, 0, 0, w, h); else under(g); }
-      // Light travels slowly across the supported countries.
-      const sweep = still ? 0.55 : ((now / 11000) % 1.5) - 0.25, shine = g.createLinearGradient(w * (sweep - 0.3), 0, w * (sweep + 0.3), h * 0.35); shine.addColorStop(0, "#2272b8"); shine.addColorStop(0.5, k < 0.35 ? "#6fc0f8" : "#3b93dc"); shine.addColorStop(1, "#2272b8");
+      // A metal shimmer that never stops: one band of light leaves as the next one enters, on the globe and on the map.
+      const ball = clamp((k - 0.2) / 0.5), long = (R * 2.5) * ball + Math.min(w, R * 6.3) * 0.9 * (1 - ball), mid = w * 0.5 + cx, go = still ? 0.4 : (now / 8500) % 1;
+      const metal = (stops: [number, string][]) => { const x = mid + (go - 2) * long, m = g.createLinearGradient(x, 0, x + 3 * long, long * 0.95); for (let n = 0; n < 3; n++) for (const [at, col] of stops) m.addColorStop((n + at) / 3, col); return m; };
+      const shine = metal([[0, "#2272b8"], [0.26, "#2272b8"], [0.4, "#3f9ae2"], [0.47, "#7cc5f8"], [0.5, "#aedcfc"], [0.53, "#7cc5f8"], [0.6, "#3f9ae2"], [0.74, "#1f69ac"], [1, "#2272b8"]]);
       land.forEach((l, i) => { g.fillStyle = !i && !s ? shine : l[1]; g.fill(l[0]); });
       if (ready) g.drawImage(top.e, 0, 0, w, h); else hills(g);
+      // The same light glances off the sea and the rest of the ball while it is round.
+      if (k > 0.05) { g.beginPath(); path({ type: "Sphere" } as any); g.globalAlpha = clamp(k * 1.4) * (s ? 0.5 : 1); g.fillStyle = metal([[0, "#bfe3ff00"], [0.34, "#bfe3ff00"], [0.5, "#d8eeff2e"], [0.66, "#bfe3ff00"], [1, "#bfe3ff00"]]); g.fill(); g.globalAlpha = 1; }
       land.forEach((l) => { g.strokeStyle = l[3]; g.lineWidth = 0.7; g.stroke(l[0]); });
       if (flat > 0.1) at(-0.8, () => { g.globalAlpha = 0.28 * flat * (s ? 0.4 : 1); g.strokeStyle = "#bfe3ff"; g.lineWidth = 0.6; g.stroke(land[0][0]); g.globalAlpha = 1; });
       // The country under the mouse, or the chosen one, rises out of the map.
