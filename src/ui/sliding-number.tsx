@@ -1,73 +1,54 @@
 'use client';
-import { useEffect, useId } from 'react';
+import { useEffect } from 'react';
 import {
   MotionValue,
   motion,
   useSpring,
   useTransform,
-  motionValue,
+  useReducedMotion,
 } from 'motion/react';
-import useMeasure from 'react-use-measure';
 
 const TRANSITION = {
   type: 'spring' as const,
   stiffness: 280,
-  damping: 18,
+  damping: 20,
   mass: 0.3,
 };
 
 function Digit({ value, place }: { value: number; place: number }) {
-  const valueRoundedToPlace = Math.floor(value / place) % 10;
-  const initial = motionValue(valueRoundedToPlace);
-  const animatedValue = useSpring(initial, TRANSITION);
+  const digit = Math.floor(value / place) % 10;
+  const still = useReducedMotion();
+  const mv = useSpring(digit, TRANSITION);
 
   useEffect(() => {
-    animatedValue.set(valueRoundedToPlace);
-  }, [animatedValue, valueRoundedToPlace]);
+    if (still) mv.jump(digit);
+    else mv.set(digit);
+  }, [mv, digit, still]);
 
   return (
-    <div className='relative inline-block w-[1ch] overflow-x-visible overflow-y-clip leading-none tabular-nums'>
+    <div className='relative inline-block w-[1ch] leading-none tabular-nums'>
       <div className='invisible'>0</div>
       {Array.from({ length: 10 }, (_, i) => (
-        <Number key={i} mv={animatedValue} number={i} />
+        <Number key={i} mv={mv} number={i} />
       ))}
     </div>
   );
 }
 
+// Digits pass each other by fading, with no window to cut them off. A digit is
+// fully gone before it is one step away, so only the current one shows at rest.
 function Number({ mv, number }: { mv: MotionValue<number>; number: number }) {
-  const uniqueId = useId();
-  const [ref, bounds] = useMeasure();
-
-  const y = useTransform(mv, (latest) => {
-    if (!bounds.height) return 0;
-    const placeValue = latest % 10;
-    const offset = (10 + number - placeValue) % 10;
-    let memo = offset * bounds.height;
-
-    if (offset > 5) {
-      memo -= 10 * bounds.height;
-    }
-
-    return memo;
+  const away = useTransform(mv, (v) => {
+    const o = (((number - v) % 10) + 10) % 10;
+    return o > 5 ? o - 10 : o;
   });
-
-  // don't render the animated number until we know the height
-  if (!bounds.height) {
-    return (
-      <span ref={ref} className='invisible absolute'>
-        {number}
-      </span>
-    );
-  }
+  const y = useTransform(away, (o) => `${o * 0.6}em`);
+  const opacity = useTransform(away, (o) => Math.max(0, 1 - Math.max(0, Math.abs(o) - 0.04) * 1.3));
 
   return (
     <motion.span
-      style={{ y }}
-      layoutId={`${uniqueId}-${number}`}
+      style={{ y, opacity }}
       className='absolute inset-0 flex items-center justify-center'
-      transition={TRANSITION}
-      ref={ref}
     >
       {number}
     </motion.span>

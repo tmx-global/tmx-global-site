@@ -24,7 +24,7 @@ export const Title = ({ children, as = "h2" }: { children: string; as?: "h1" | "
 
 export const usd = (cents: number) => `$${Math.floor(cents / 100).toLocaleString("en-US")}.${String(cents % 100).padStart(2, "0")}`;
 export function Money({ cents }: { cents: number }) {
-  const d = Math.floor(cents / 100), k = Math.floor(d / 1000), c = cents % 100;
-  return <b role="img" aria-label={`$${d.toLocaleString("en-US")}.${String(c).padStart(2, "0")}`}>${k > 0 && <>{k.toLocaleString("en-US")},</>}{k > 0
-    ? [100, 10, 1].map((p) => <SlidingNumber key={p} value={Math.floor((d % 1000) / p) % 10} />) : <SlidingNumber value={d} />}.<SlidingNumber value={Math.floor(c / 10)} /><SlidingNumber value={c % 10} /></b>;
+  const text = usd(cents);
+  // keyed from the right, so each digit keeps its place when the number gets longer
+  return <b role="img" aria-label={text}>{[...text].map((ch, i) => (/\d/.test(ch) ? <SlidingNumber key={text.length - i} value={+ch} /> : <span key={text.length - i}>{ch}</span>))}</b>;
 }
