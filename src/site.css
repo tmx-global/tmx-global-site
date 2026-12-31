@@ -3,7 +3,7 @@
 @font-face{font-family:"Geist";src:url("/fonts/geist.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url("/fonts/geist-mono.woff2") format("woff2");font-weight:100 900;font-display:swap}
 
-:root{--ink:#fff;--soft:#a3b3c6;--line:#ffffff1f;--link:#74c0ff;--blue:#0068b5;--deep:#0b0f15}
+:root{--ink:#fff;--soft:#a9b9ca;--line:#ffffff1f;--link:#8fcbff;--blue:#1874c4;--glow:#4aa8ee;--night:#050b14;--deep:transparent;--glass:#0b1b30b8;--edge:inset 0 0 0 1px #ffffff24,inset 0 1px #ffffff1f,0 30px 80px #0006;--round:16px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px;}
 body{margin:0;background:#050b14;color:#fff;color-scheme:dark;font:400 17px/1.55 "Geist",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
@@ -339,3 +339,29 @@ body::after{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;opac
 @media(max-width:820px){.routes{width:155%;transform:translateX(-53%);bottom:7%}.hero4>.w{padding-top:40px}}
 @media(max-width:820px){.world4 h1{font-size:clamp(42px,12.6vw,72px)}.routes img{mask-image:linear-gradient(#000 80%,transparent)}}
 @media(min-width:821px){.ocv{left:51%;right:0;width:auto}.open3 h3{font-size:clamp(38px,4.3vw,70px)}.open3 ol,.open3 li p{max-width:min(27em,40vw)}.open3 ol{max-width:none}}
+
+/* ONE SCENE. A single sky and a single light sit behind every section (Scene.tsx), so no section paints its own background. */
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}.scene>div{position:absolute;left:0;top:0;width:max(120vw,150vh);aspect-ratio:1.25;background:radial-gradient(closest-side,#114a80,#0f4372 12%,#0c365d 27%,#0a2744 43%,#081c31 58%,#061423 73%,#050f1a 86%,#050b1400);will-change:transform}
+.dark,.hero4,.ph,.join,.fees,.fit,.who,.faq,.cmp,.price,.tbl,.factrow,.use,.why,.talkto,.world,.world .hold,.deal .hold,.checks,.road,.road .hold,.four,.four .hold,.desk2,.desk2 .hold,.open3 .hold,.foot{background:none}
+/* Pictures and canvases dissolve into the sky instead of ending at an edge. */
+.routes{mask-image:none}.routes img{mask-image:linear-gradient(transparent 24%,#000 48%,#000 68%,transparent 94%)}
+.photo::after{content:none}.photo{mask-image:linear-gradient(transparent 8%,#000 48%,#000 74%,transparent)}
+.world canvas,.desk2>.fill,.pin .spot,.closing{mask-image:linear-gradient(transparent,#000 14%,#000 84%,transparent)}
+.reels::after{content:none}.reels .film{mask-image:linear-gradient(90deg,transparent,#000 34%),linear-gradient(transparent,#000 16%,#000 80%,transparent);mask-composite:intersect}
+/* One panel. */
+.wbox,.fr .sheet1,.whop,.whop.w-Business,.whop.w-Institution,.pub,.desk,.sides>div,.sides .not,.fees .calc,.fold .scroll,.acc{background:var(--glass);border:0;border-radius:var(--round);box-shadow:var(--edge);backdrop-filter:blur(18px);color:#fff}
+.whop{min-height:440px}.whop>div>div p,.whop li span{color:var(--soft)}.whop li{border-color:var(--line)}.desk{box-shadow:inset 0 0 0 1px #4aa8ee99,0 30px 90px #1874c44d}
+/* The example account, in the same glass. */
+.acc{--ink:#fff;--soft:#a9b9ca;--line:#ffffff1f;--link:#8fcbff;border-radius:var(--round) var(--round) 0 0;background:#0a1829e0}.acc-side{background:#ffffff08}.acc-top span,.acc-do span,.acc li>i,.ping>i{background:#ffffff14}.acc-do span:first-child{background:#fff;color:#0d1117}.acc .up{color:var(--link)}.acc i.in{background:#4aa8ee33}.acc i.in::before{border-color:var(--link)}.acc li>i::before,.ping>i::before{border-color:#c3d3e4}.ping{background:#12263fF2;box-shadow:var(--edge)}.hold1 i,.h-T i,.h-C i{background:#ffffff1f}
+.phone{background:#0a1829;color:#fff;box-shadow:0 0 0 1px #ffffff40,0 0 0 8px #02060c,0 0 0 9px #ffffff2e,0 40px 80px #000a}.phone em{background:#02060c}
+/* One field, one switch. */
+.world .check input,.ask input[inputmode]{background:#050b14b3;border:1px solid #ffffff3d;color:#fff}.check input::placeholder{color:#8fa3b8}.check ul{--ink:#fff;background:#0f2136;color:#fff;box-shadow:var(--edge)}.world .check ul{color:#fff}.check li[aria-selected=true],.check li:hover{background:#ffffff1a}
+.world .key i{background:#2a80c8}.world .key i.off{background:#3a5069}
+.mega>div,.sheet{background:#0a1829}.mega a>i,.mega .g1>i,.mega .g2>i,.mega .g3>i{background:linear-gradient(140deg,#4aa8ee,#1874c4)}
+.out li:first-child i{background:var(--glow)}.route>div:last-child span,.fr .ccl li:last-child{background:var(--blue)}.pill input:checked+span{background:#fff;border-color:#fff;color:#0d1117}.pickc button{background:#ffffff14}.pickc [aria-pressed=true]{background:#fff;color:#0d1117}
+.foot{border-top:1px solid var(--line)}.foot .legal,.lim li,.tiers button{border-color:var(--line)}
+.spot{opacity:.55}
+.join{padding-block:clamp(90px,15vh,170px) clamp(260px,46vh,460px)}.join .w{flex-direction:column;justify-content:center;text-align:center}.join .photo{top:auto;height:min(92%,max(62vw,460px));mask-image:linear-gradient(transparent 10%,#000 46%,#000 66%,transparent 96%)}.join .photo img{object-position:50% 40%;opacity:1!important}
+.join+*,.foot{border-top:0}
+@media(max-width:820px){.routes img{mask-image:linear-gradient(transparent 20%,#000 46%,#000 70%,transparent)}.join{padding-bottom:330px}.acch .photo{top:110px}
+tbody th,thead th:first-child,.fold tbody th,.fold thead th:first-child{background:#0a1d33b3;backdrop-filter:blur(14px)}.cmp tbody th,.cmp thead th:first-child{background:none;backdrop-filter:none}}

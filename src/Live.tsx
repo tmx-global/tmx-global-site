@@ -33,7 +33,7 @@ export function Account() {
 
 /** The opening: the headline over the Atlantic at night, with one payment crossing it at a time. */
 export default function Hero() {
-  return <section className="hero4 world4 rel"><Routes />
+  return <section className="hero4 world4 rel" data-light="50,82,.55|50,72,.55"><Routes />
     <div className="w"><SplitText tag="h1" text="One account for money that moves across borders" splitType="words" effect="rise" trigger="load" delay={60} duration={1} textAlign="center" />
       <p className="lead">Receive wires to an IBAN in your name. Hold dollars, euros and digital assets. Convert, send and spend from one place.</p>
       <div className="act"><Magnetic intensity={0.25} range={120}><a className="btn white" href="/#open">Open an account</a></Magnetic><a className="txt" href="#cards">See the cards</a></div></div><p className="eg">Example payments</p></section>;

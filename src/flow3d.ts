@@ -26,7 +26,7 @@ void main(){
   vec2 dm=q.xy-mouse.xy; float f=mouse.z*exp(-dot(dm,dm)*42.); q.xy+=normalize(dm+.0001)*f*.13; q.z+=f*.25;
   vec4 mv=modelViewMatrix*vec4(q,1.); gl_Position=projectionMatrix*mv;
   gl_PointSize=px*(.75+rnd.z*.7+fly*.5)/-mv.z;
-  col=mix(vec3(.86,.94,1.),vec3(.24,.92,.68),smoothstep(.35,.65,t)); col=mix(col,vec3(.35,.72,1.),clamp(inn-outt,0.,1.)*.7);
+  col=mix(vec3(.86,.94,1.),vec3(.46,.72,1.),smoothstep(.35,.65,t)); col=mix(col,vec3(.29,.66,1.),clamp(inn-outt,0.,1.)*.7);
   a=mix(.45+.5*rnd.y,.3,dust);
 }`;
 const FRAG = `varying vec3 col; varying float a; void main(){float d=length(gl_PointCoord-.5); gl_FragColor=vec4(col,a*smoothstep(.5,.18,d)); }`;

@@ -5,7 +5,7 @@ import { useScroll } from "./scroll";
 import { Spotlight } from "./ui/aceternity-spotlight";
 import { Spotlight as Beams } from "./ui/aceternity-spotlight-new";
 import Lenis from "lenis";
-import { Money, Near, Rise, Safe, Title } from "./parts";
+import { Money, Near, Safe, Title } from "./parts";
 import Hero from "./Live";
 import Who from "./Who";
 import { COLS, LIMITS, PRICE, ROWS, TIERS } from "./data";
@@ -14,7 +14,7 @@ import { Desk } from "./Features";
 import { extra, forwardOld, load, PAGES, pageOf, type Page } from "./route";
 import "./site.css";
 import { cursor } from "./cursor";
-import { Photo } from "./Film";
+import Scene from "./Scene";
 import { SlidingNumber } from "./ui/sliding-number";
 import { Magnetic } from "./ui/magnetic";
 import { ScrollProgress } from "./ui/scroll-progress";
@@ -45,7 +45,7 @@ function Reel() {
   const still = useReducedMotion(), [i, setI] = useState(0), tier = () => Math.min(3, Math.max(0, Math.round(p.get() * 3)));
   useEffect(() => p.on("change", () => { if (!still) setI(tier()); }), [p, still]);
   const jump = (n: number) => { if (still) return setI(n); const e = ref.current!, y = e.getBoundingClientRect().top + scrollY + ((e.offsetHeight - innerHeight) * n) / 3; lenis ? lenis.scrollTo(y, { duration: 1.2 }) : scrollTo({ top: y }); };
-  return <section className="dark pin rel" id="cards" ref={ref}><div className="hold">
+  return <section className="dark pin rel" data-light="70,52,.8|50,26,.8" id="cards" ref={ref}><div className="hold">
     <Near className="fill spot"><Spotlight className="lamp" fill="#dcecff" />{!still && <Beams translateY={-420} xOffset={60} duration={9} />}</Near>
     <div className="w"><div><h2>A card built for large purchases</h2>
       <p className="lead">Every membership includes a virtual card and a physical card. Black members carry metal.</p>
@@ -73,9 +73,9 @@ function Fees() {
   const cents = m ? +m[1] * 100 + +(m[2] || "").padEnd(2, "0") : 0;
   const bad = !cents ? "Enter an amount, such as 2,500." : f.max && cents > f.max ? "The ATM limit is $3,750 a day." : "";
   const fee = f.r.map(([a, b, n]) => Math.max(a + Math.round((cents * b) / 10000), n)), top = Math.max(...fee);
-  return <section className="band rel fees dark" id="fees"><Photo name="hall" /><div className="w">
+  return <section className="band rel fees dark" data-light="66,46,.8|50,30,.7" id="fees"><div className="w">
     <div className="fh"><Title as="h1">Plan the transfer and see the fee first</Title><p className="lead">Pick a route and an amount. You see what each membership pays, at the published rates.</p></div>
-    <div className="calc"><BorderTrail className="bg-[#0068b5]" size={110} transition={{ repeat: Infinity, duration: 9, ease: "linear" }} />
+    <div className="calc"><BorderTrail className="bg-[#4aa8ee]" size={110} transition={{ repeat: Infinity, duration: 9, ease: "linear" }} />
       <div className="ask"><fieldset><legend>What are you doing?</legend>{Object.entries(FEES).map(([k, v]) => <label key={k} className="pill"><input type="radio" name="act" value={k} checked={k === act} onChange={() => setAct(k)} /><span>{v.label}</span></label>)}</fieldset>
         <label htmlFor="amt">Amount in US dollars<input id="amt" inputMode="decimal" autoComplete="off" value={amt} onChange={(e) => setAmt(e.target.value)} /></label><p id="msg" role="status">{bad}</p></div>
       <div className="res"><div className="route" role="img" aria-label={`Route: ${f.via.join(" to ")}`}>{f.via.map((x, i) => <div key={act + i}>{i > 0 && <em><u /></em>}<span>{x}</span></div>)}</div><ul className="out">{COLS.map((t, i) => <li key={t}>{t}<i style={{ width: `${bad ? 0 : (fee[i] / top) * 100}%` }} />{bad ? <b /> : <Money cents={fee[i]} />}</li>)}</ul></div></div>
@@ -97,18 +97,18 @@ function Open() {
   const ref = useRef<HTMLElement>(null), still = useReducedMotion(), { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] }), [i, setI] = useState(0);
   useEffect(() => p.on("change", (v) => setI(Math.min(2, Math.floor(v * 3)))), [p]);
   const jump = (n: number) => { const e = ref.current!; glide(e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * ((n + 0.5) / 3)); };
-  return <section className="open3 dark rel" id="open" ref={ref}><div className="hold"><Near className="ocv"><Cards mode="macro" at={() => (still ? 1 : Math.min(1, p.get() * 1.15))} /></Near>
+  return <section className="open3 dark rel" data-light="75,48,1|55,26,1" id="open" ref={ref}><div className="hold"><Near className="ocv"><Cards mode="macro" at={() => (still ? 1 : Math.min(1, p.get() * 1.15))} /></Near>
     <div className="w"><h2>Open an account in three steps</h2>
       <ol>{STEPS.map(([a, b], n) => { const on = still || n === i; return <li key={a} data-on={on || undefined}><h3><button onClick={() => jump(n)}>{a}</button></h3><motion.div initial={false} animate={{ height: on ? "auto" : 0, opacity: on ? 1 : 0 }} transition={{ duration: still ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] }} style={{ overflow: "hidden" }}><p>{b}</p></motion.div></li>; })}</ol>
       <Magnetic intensity={0.25} range={120}><a className="btn white" href={LIVE + "/"}>Start your application</a></Magnetic></div></div></section>;
 }
 const Home = () => <main id="top"><Hero />
-  <Rise under="#050b14"><Reel /></Rise>
-  <Rise under="#050b14" slit><Desk /></Rise>
+  <Reel />
+  <Desk />
   <Safe><Suspense fallback={<section className="world" id="countries"><div className="hold" /></section>}><World /></Suspense></Safe>
-  <Rise under="#050b14"><Who /></Rise>
+  <Who />
   <Faq />
-  <Rise under="#050b14"><Open /></Rise></main>;
+  <Open /></main>;
 const PRODUCTS = [["/accounts", "Accounts", "A global IBAN, eWallet and crypto wallet"], ["/cards", "Cards", "Physical and virtual, four memberships"], ["/accounts#fiat", "Crypto to fiat", "USDT and USDC to money you can spend"], ["/otc", "OTC desk", "Large trades at one agreed price"]];
 const LINKS = [["/#countries", "Countries"], ["/fees", "Fees"], ["/#questions", "Questions"]];
 function App() {
@@ -139,7 +139,7 @@ function App() {
     history.replaceState({ y: scrollY }, ""); if (u.href !== location.href) history.pushState(null, "", u);
     if (to !== page) void open(to); else glide(spot(u.hash));
   };
-  return <div onClick={go}>
+  return <div onClick={go}><Scene page={page} />
   <header className="top"><div className="w"><a className="logo" href="/">TMX Global</a>
     <nav aria-label="Main"><div className="pro" onPointerLeave={(e) => e.pointerType === "mouse" && setDrop(false)}><button aria-expanded={drop} aria-controls="products" onPointerEnter={(e) => e.pointerType === "mouse" && setDrop(true)} onClick={(e) => (e.detail === 0 || !matchMedia("(hover: hover)").matches ? setDrop(!drop) : setDrop(true))}>Products<i /></button>
       <div className="mega" id="products" data-on={drop || undefined}><div>{PRODUCTS.map(([h, a, b], i) => <a key={h} href={h} className={`g${i}`}><i aria-hidden="true" /><b>{a}</b><span>{b}</span></a>)}</div></div></div>{LINKS.map(([h, a]) => <a key={h} href={h}>{a}</a>)}</nav>

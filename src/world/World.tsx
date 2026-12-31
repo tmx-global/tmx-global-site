@@ -91,10 +91,10 @@ export default function World() {
       const fill = (o: any, f: string) => { g.beginPath(); path(o); g.fillStyle = f; g.fill(); g.strokeStyle = "#07172a"; g.lineWidth = 0.7; g.stroke(); };
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
       if (k > 0.02) { g.globalAlpha = clamp(k * 1.6); const x0 = w * (slim ? 0.5 : 0.5 + 0.13 * mix) + cx, y0 = h * (slim ? 0.7 : 0.53) + cy;
-        if (k > 0.5) { const halo = g.createRadialGradient(x0, y0, R * 0.92, x0, y0, R * 1.32); halo.addColorStop(0, "#3aa0f066"); halo.addColorStop(1, "#3aa0f000"); g.globalAlpha = clamp((k - 0.5) * 2); g.fillStyle = halo; g.fillRect(0, 0, w, h); g.globalAlpha = clamp(k * 1.6); }
-        const sea = g.createRadialGradient(x0 - R * 0.4, y0 - R * 0.5, R * 0.1, x0, y0, R * 1.5); sea.addColorStop(0, "#14558c"); sea.addColorStop(1, "#061a30"); g.beginPath(); path({ type: "Sphere" } as any); g.fillStyle = sea; g.fill(); g.globalAlpha = 1; }
+        if (k > 0.5) { const halo = g.createRadialGradient(x0, y0, R * 0.92, x0, y0, R * 1.32); halo.addColorStop(0, "#4aa8ee40"); halo.addColorStop(1, "#4aa8ee00"); g.globalAlpha = clamp((k - 0.5) * 2); g.fillStyle = halo; g.fillRect(0, 0, w, h); g.globalAlpha = clamp(k * 1.6); }
+        const sea = g.createRadialGradient(x0 - R * 0.4, y0 - R * 0.5, R * 0.1, x0, y0, R * 1.5); sea.addColorStop(0, "#0e4070"); sea.addColorStop(1, "#050e1b"); g.beginPath(); path({ type: "Sphere" } as any); g.fillStyle = sea; g.fill(); g.globalAlpha = 1; }
       g.beginPath(); path(GRID); g.strokeStyle = "#6bbcff1c"; g.lineWidth = 0.7; g.stroke();
-      g.globalAlpha = s ? 0.3 : 1; fill(GY, "#2f95e8"); fill(GN, "#46566b"); fill(GR, "#26364a"); g.globalAlpha = 1;
+      g.globalAlpha = s ? 0.3 : 1; fill(GY, "#2a80c8"); fill(GN, "#24374d"); fill(GR, "#15263a"); g.globalAlpha = 1;
       if (!s) { g.lineCap = "round"; ROUTES.forEach((r, i) => {
         const head = still ? 48 : ((now / 3600 + i * 0.37) % 1.35) * 48; let prev: number[] | null = null;
         for (let j = 0; j <= 48; j++) {
@@ -102,13 +102,13 @@ export default function World() {
           const a = k > 0.35 && cosd < 0.04 ? null : proj(q); if (!a) { prev = null; continue; }
           const pt = [a[0], a[1] - Math.sin((j / 48) * Math.PI) * R * 0.09];
           if (prev && Math.abs(pt[0] - prev[0]) < R) { const d2 = head - j, hot = d2 >= 0 && d2 < 13 ? 1 - d2 / 13 : 0; g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(pt[0], pt[1]); g.strokeStyle = hot ? `rgba(255,255,255,${0.25 + hot * 0.75})` : "rgba(190,226,255,.24)"; g.lineWidth = hot ? 1.2 + hot * 1.6 : 1; g.stroke(); }
-          if (j === 0 || j === 48) { g.beginPath(); g.arc(a[0], a[1], 2.6, 0, 7); g.fillStyle = "#fff"; g.fill(); }
+          if (j === 0 || j === 48) { g.beginPath(); g.arc(a[0], a[1], 5.5, 0, 7); g.fillStyle = "#ffc98540"; g.fill(); g.beginPath(); g.arc(a[0], a[1], 2.2, 0, 7); g.fillStyle = "#ffe3bd"; g.fill(); }
           prev = pt;
         }
       }); }
-      if (hit?.f) fill(hit.f, hit.c ? (hit.c.x ? "#8291a6" : "#a5d9ff") : "#3b4d63");
+      if (hit?.f) fill(hit.f, hit.c ? (hit.c.x ? "#5f7590" : "#8fcbff") : "#3b4d63");
       if (s) {
-        const f = SHAPES.find((f: any) => own(f) === s), col = s.x ? "#93a2b7" : "#58b4ff"; if (f) fill(f, col);
+        const f = SHAPES.find((f: any) => own(f) === s), col = s.x ? "#7f95b0" : "#4aa8ee"; if (f) fill(f, col);
         const far = ((near(0, s.p[0] - lon) * Math.PI) / 180) * k;
         if (Math.cos(far) * Math.cos(((s.p[1] - lat) * Math.PI) / 180 * k) > 0) {
           const [x, y] = proj(s.p)!, t = still ? 0.4 : (now / 1800) % 1;
@@ -123,7 +123,7 @@ export default function World() {
   }, [p, still]);
 
   const show = open && !!q && hits.length > 0;
-  return <section className="world" id="countries" ref={sec}><div className="hold">
+  return <section className="world" data-light="63,54,.9|50,68,.9" id="countries" ref={sec}><div className="hold">
     <canvas ref={cv} aria-hidden="true" />
     <div className="tip" ref={tip} data-on={over ? "" : undefined} aria-hidden="true"><strong>{over?.n}</strong><span data-no={over?.c?.x || !over?.c || undefined}>{!over ? "" : !over.c ? "Not listed" : over.c.x ? "Not supported" : "Supported"}</span></div>
     <div className="w"><div className="wbox"><div><h2>Check your country</h2><p className="lead">See if TMX cards are supported where you live.</p></div>

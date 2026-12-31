@@ -1,8 +1,6 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { SlidingNumber } from "./ui/sliding-number";
 import SplitText from "./rb/SplitText";
-import { motion, useReducedMotion, useTransform } from "motion/react";
-import { useScroll } from "./scroll";
 
 /** A visual that fails disappears; the page around it stays. */
 export class Safe extends Component<{ children: ReactNode }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
@@ -23,14 +21,6 @@ export const Title = ({ children, as = "h2" }: { children: string; as?: "h1" | "
   <SplitText tag={as} text={children} splitType="words" effect="rise" delay={45} duration={0.9} textAlign="left" />
 );
 
-
-/** The one section transition: the next section arrives as a clean inset panel and opens to full width. `under` is the colour it rises over. */
-/** Opens a section as it arrives. With `slit` it widens from a narrow strip in the centre. */
-export function Rise({ children, under, slit }: { children: ReactNode; under: string; slit?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null), still = useReducedMotion(), { scrollYProgress: p } = useScroll({ target: ref, offset: ["start 95%", "start 15%"] });
-  const clipPath = useTransform(p, (v) => { const k = still ? 0 : Math.pow(1 - v, 1.6); if (slit) return k < 0.002 ? "none" : `inset(0 ${k * 45}% round ${Math.min(1, k * 3) * 28}px)`; return k < 0.002 ? "none" : `inset(0 ${k * 3.4}% 0 ${k * 3.4}% round ${k * 28}px ${k * 28}px 0 0)`; });
-  return <div ref={ref} style={{ background: under }}><motion.div style={{ clipPath, background: "#050b14" }}>{children}</motion.div></div>;
-}
 
 export const usd = (cents: number) => `$${Math.floor(cents / 100).toLocaleString("en-US")}.${String(cents % 100).padStart(2, "0")}`;
 export function Money({ cents }: { cents: number }) {
