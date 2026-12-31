@@ -26,7 +26,7 @@ function Digit({ value, place }: { value: number; place: number }) {
   }, [mv, digit, still]);
 
   return (
-    <span className='relative inline-block w-[1ch] leading-none tabular-nums'>
+    <span className='pointer-events-none relative inline-block w-[1ch] leading-none tabular-nums'>
       <span className='invisible'>0</span>
       {Array.from({ length: 10 }, (_, i) => (
         <Number key={i} mv={mv} number={i} />

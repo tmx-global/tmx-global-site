@@ -451,3 +451,4 @@ input[type=range]{appearance:none;background:none;cursor:grab}input[type=range]:
 .cryh,.bizh{isolation:auto}
 @media(prefers-reduced-motion:reduce){.becom ol{gap:26px}.becom li{grid-area:auto;opacity:1;transform:none}.becom h3{font-size:clamp(28px,3vw,46px)}.becom li p{margin-top:8px}}
 .btn{--lx:0px;--ly:0px}button.btn{font:inherit;font-weight:500;border:0;cursor:pointer}.seg4 button[aria-pressed=true]:hover,.sw button[aria-pressed=true]:hover{background:#fff;color:#0d1117}.finfee>div{border:0}
+.finfee{align-items:start}.finfee>div{display:block}
