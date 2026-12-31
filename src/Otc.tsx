@@ -8,12 +8,12 @@ import Flow from "./Flow";
 import { Film } from "./Film";
 import { Near, Title } from "./parts";
 
-const MAIL = "mailto:info@tmxglobal.io?subject=OTC%20desk%20qualification%20call";
-const Call = ({ children = "Request a call" }: { children?: string }) => <Magnetic intensity={0.25} range={120}><a className="btn" href={MAIL}>{children}</a></Magnetic>;
+const MAIL = "mailto:info@tmxglobal.io?subject=OTC%20desk";
+const Go = ({ to, children }: { to: string; children: string }) => <Magnetic intensity={0.25} range={120}><a className="btn" href={to}>{children}</a></Magnetic>;
 
 const BEATS = [
-  ["You agree one quote with the desk", "Your representative quotes the whole trade, and you approve it directly."],
-  ["Both sides are verified before anything moves", "Wire details and wallet addresses are documented, then tested with a small transaction."],
+  ["You wire your funds in", "Send dollars to the desk by bank wire."],
+  ["You agree one price for the whole trade", "The desk quotes the full amount, and you approve it directly."],
   ["The trade settles between you and TMX", "No broker sits in the middle, and your order never appears in a public order book."],
 ];
 function Beat({ p, i, still }: { p: MotionValue<number>; i: number; still: boolean | null }) {
@@ -27,7 +27,7 @@ function Hero() {
   return <section className="dark deal rel" data-light="50,70,.95" ref={ref}><div className="hold">
     <Near className="fill"><Flow lift={-0.19} at={() => Math.min(1, Math.max(0, (p.get() - 0.1) / 0.72))} /></Near>
     <motion.div className="first" style={{ opacity: out, y: up, visibility: vis }}><h1>Large trades, made directly with the desk</h1>
-      <p className="lead">The TMX OTC desk moves size between currency and digital assets, privately and one to one.</p><div className="act"><Call /><a className="txt" href="#process">See how it works</a></div></motion.div>
+      <p className="lead">The TMX OTC desk moves size between currency and digital assets, privately and one to one. It comes with your TMX Global membership.</p><div className="act"><Go to="/#open">Open an account</Go><a className="txt" href="#how">See how it works</a></div></motion.div>
     <div className="beats">{BEATS.map((_, i) => <Beat key={i} p={p} i={i} still={still} />)}</div>
   </div></section>;
 }
@@ -48,13 +48,14 @@ function Book() {
     <p className="note">Illustration only. It does not show live prices or a quote.</p></div></section>;
 }
 
-const PROOF: [string, string, string[]][] = [
-  ["Proof of identity", "We confirm who you are before we discuss terms.", ["Government-issued photo ID", "Screening against sanctions and politically exposed person lists", "For companies, every signatory and every owner above 25%"]],
-  ["Proof of funds", "We confirm the money exists, with a document from the institution that holds it.", ["An official bank statement or reference letter, no more than 30 days old", "Your name, the account number and a balance that covers the trade", "Sent by you or your bank, never through an intermediary"]],
-  ["Proof of control", "We confirm you can move the money you want to trade.", ["For companies, a board resolution or equivalent", "For funds, the investment mandate or signatory list"]],
-  ["Direct verification", "On larger trades, we may contact your bank ourselves.", ["We use the bank's publicly listed contact details", "We speak with you, the owner of the funds, on a call"]],
+// The whole flow. The desk is part of the membership, so there is no separate onboarding.
+const FLOW: [string, string, string[]][] = [
+  ["Verify once", "You verify your identity when you open your TMX account. The desk comes with it.", ["Included with every membership", "No separate desk onboarding"]],
+  ["Wire your funds", "Send the amount you want to trade by bank wire.", ["Trades start at $5,000", "$100,000 or more per trade preferred"]],
+  ["Agree one price", "The desk quotes the whole trade, and you approve it.", ["One price for the full amount", "Your order stays out of public order books"]],
+  ["It's traded", "The desk makes the trade and settles it directly with you.", ["Between dollars and USDT or USDC", "No broker in the middle"]],
 ];
-const FILMS = ["id", "vault", "key", "link"];
+const FILMS = ["scan", "vault", "key", "link"];
 /** Scroll drives a pinned scene: it reports which of `n` parts is on, and can jump to one. */
 function useParts(n: number) {
   const ref = useRef<HTMLElement>(null), still = useReducedMotion(), { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] }), [on, setOn] = useState(0);
@@ -62,33 +63,17 @@ function useParts(n: number) {
   const jump = (i: number) => { if (still) return setOn(i); const e = ref.current!; scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * ((i + 0.5) / n), behavior: "smooth" }); };
   return { ref, p, on, jump, still };
 }
-function Proof() {
-  const { ref, p, on, jump, still } = useParts(4), [h, d, l] = PROOF[on];
-  return <section className="checks rel" data-light="72,50,.55|50,30,.5" ref={ref}><div className="hold"><div className="reels" aria-hidden="true">{FILMS.map((f, i) => <div key={f} data-on={i === on || undefined}><Film name={f} on={i === on} loop={false} /></div>)}</div>
-    <div className="w"><h2>Four checks before any quote</h2>
+function How() {
+  const { ref, p, on, jump, still } = useParts(4), [h, d, l] = FLOW[on];
+  return <section className="checks rel" id="how" data-light="72,50,.55|50,30,.5" ref={ref}><div className="hold"><div className="reels" aria-hidden="true">{FILMS.map((f, i) => <div key={f} data-on={i === on || undefined}><Film name={f} on={i === on} loop={f === "scan"} /></div>)}</div>
+    <div className="w"><h2>How a trade works</h2>
       <AnimatePresence mode="wait" initial={false}><motion.div key={on} className="ck" initial={{ opacity: 0, y: still ? 0 : 26 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: still ? 0 : -18 }} transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}><h3>{h}</h3><p className="lead">{d}</p><ul>{l.map((x) => <li key={x}>{x}</li>)}</ul></motion.div></AnimatePresence>
-      <div className="cks" role="group" aria-label="Choose a check">{PROOF.map(([a], i) => <button key={a} aria-pressed={i === on} onClick={() => jump(i)}><Bar p={p} i={i} n={4} full={!!still && i <= on} /><span>{a}</span></button>)}</div></div></div></section>;
+      <div className="cks" role="group" aria-label="Choose a step">{FLOW.map(([a], i) => <button key={a} aria-pressed={i === on} onClick={() => jump(i)}><Bar p={p} i={i} n={4} full={!!still && i <= on} /><span>{a}</span></button>)}</div></div></div></section>;
 }
 function Bar({ p, i, n, full }: { p: MotionValue<number>; i: number; n: number; full: boolean }) { const x = useTransform(p, (v) => (full ? 1 : Math.min(1, Math.max(0, v * n - i)))); return <i><motion.b style={{ scaleX: x }} /></i>; }
 
-const STEPS = [
-  ["Qualification call", "A senior desk representative learns what you trade, how much and how you settle.", ""],
-  ["Welcome package", "You get your representative's contact details, a document checklist and a timeline.", "Within 24 hours"],
-  ["Identity and compliance review", "Our compliance team reviews your documents and source of funds.", "3 to 5 business days"],
-  ["Approval and account setup", "A TMX officer contacts you personally with your portal access and membership tier.", ""],
-  ["Settlement test", "We test your wire details and wallet addresses with a small transaction.", "Before any trade"],
-  ["Onboarding call", "Your representative covers quotes, how long they hold, settlement and emergency contacts.", "30 minutes"],
-  ["First trade", "Senior operations staff oversee your first trade from quote to settlement.", ""],
-];
-/** The steps travel sideways past a fixed point of light as you scroll. */
-function Process() {
-  const { ref, p, on, still } = useParts(7), track = useRef<HTMLOListElement>(null), x = useTransform(p, (v) => { const t = track.current; if (!t || still) return 0; const one = (t.children[1] as HTMLElement).offsetLeft - (t.children[0] as HTMLElement).offsetLeft; return -one * Math.min(6, Math.max(0, (v * 7 - 0.5) * (6 / 6))); });
-  return <section className="road rel" data-light="22,60,1" id="process" ref={ref}><div className="hold"><div className="w rtop"><h2>From first call to first trade</h2><p className="lead">You always know the next step and who is handling it.</p></div>
-    <div className="w rmid"><motion.ol ref={track} style={{ x }}>{STEPS.map(([h, d, t], i) => <li key={h} data-on={still || i === on || undefined}><strong aria-hidden="true">{i + 1}</strong><i className="dot" aria-hidden="true" /><h3>{h}</h3><p>{d}</p>{t && <span>{t}</span>}</li>)}</motion.ol></div></div></section>;
-}
-
 const YES = ["Institutional investors", "Corporate treasury departments", "Family offices", "Digital asset funds", "High net worth individuals"];
-const NO = ["Chains of brokers", "Intermediaries who cannot introduce the owner of the funds", "Screenshots or forwarded emails as proof of funds", "Anyone whose source of funds cannot be evidenced"];
+const NO = ["Chains of brokers", "Intermediaries trading for someone they cannot introduce", "Anyone who cannot verify their identity"];
 // [name, published rate, fixed cents, basis points]
 const RATES: [string, string, number, number][] = [["Black", "$35 + 2.50%", 3500, 250], ["Gold", "$40 + 2.50%", 4000, 250], ["Signature", "$50 + 2.60%", 5000, 260], ["Core", "$60 + 2.65%", 6000, 265]];
 const usd = (cents: number) => `$${Math.floor(cents / 100).toLocaleString("en-US")}.${String(cents % 100).padStart(2, "0")}`;
@@ -100,11 +85,11 @@ function Rates() {
 
 export default function Otc() {
   return <><main id="top"><Hero />
-    <Book /><Proof /><Process />
+    <Book /><How />
     <section className="fit band rel" data-light="50,56,.6"><div className="w"><Title>Who the desk is for</Title>
       <div className="sides"><div><h3>We work with</h3><ul>{YES.map((x) => <li key={x}>{x}</li>)}</ul></div><div className="not"><h3>We turn away</h3><ul>{NO.map((x) => <li key={x}>{x}</li>)}</ul></div></div></div></section>
     <section className="band price" data-light="60,64,.6"><div className="w"><div className="fh"><Title>What it costs</Title><p className="lead">These are the published desk rates for each membership. Pricing on large volume is negotiated with the desk.</p></div>
       <Rates />
       <p className="mins"><span><b>$5,000</b> minimum opening trade</span><span><b>$100,000</b> or more per trade preferred</span></p></div></section>
-    <section className="talkto band rel" data-light="74,56,1|50,72,1"><Near className="fill"><div className="closing"><Flow /></div></Near><div className="w talk"><Title>Talk to the desk</Title><p className="lead">Tell us what you want to trade and roughly how much. A senior representative will arrange your qualification call.</p><Call>Request a qualification call</Call></div></section></main></>;
+    <section className="talkto band rel" data-light="74,56,1|50,72,1"><Near className="fill"><div className="closing"><Flow /></div></Near><div className="w talk"><Title>Talk to the desk</Title><p className="lead">Tell us what you want to trade and roughly how much.</p><Go to={MAIL}>Email the desk</Go></div></section></main></>;
 }
