@@ -8,7 +8,7 @@ import { calm, clamp, ease, useFrame, usePointer } from "./kit";
 import { Near, Title, usd } from "./parts";
 import { SlidingNumber } from "./ui/sliding-number";
 type Wall = ReturnType<typeof import("./wall3d").mountWall>;
-const SPEND = [["Hotel", "Hotel suite", 840000], ["Flight", "First class flight", 1420000], ["Dinner", "Dinner for the table", 185000], ["Cash", "Cash from an ATM", 250000]] as const;
+const SPEND = [["Cash", "Cash for tips", 250000], ["Flight", "First class flight", 1420000], ["Dinner", "Dinner for the table", 185000], ["Hotel", "Hotel suite", 840000], ["Beach", "Dream vacation", 1800000]] as const;
 let left = 5000000; // on the card; cash stays under the published $3,750 a day
 /** name on the bar, the big amount, what is happening, and one line under it */
 const ACTS: [string, string, string, string][] = [
@@ -17,7 +17,7 @@ const ACTS: [string, string, string, string][] = [
   ["Card", "$50,000.00", "You load $50,000.00 onto your card", "The other $200,000.00 stays in your account."],
   ...SPEND.map(([n, what, c]) => [n, usd((left -= c)), `${what}, ${usd(c)}`, `Still on your card: ${usd(left)}`] as [string, string, string, string]),
 ];
-const N = ACTS.length, HOLD = [1.5, 1.7, 2.1, 3.6, 3.6, 3.6, 3.6], MOVE = [3.4, 2, 2, 1.8, 1.8, 1.8, 2.2];
+const N = ACTS.length, HOLD = [1.5, 1.7, 2.1, 3.2, 3.6, 3.6, 3.6, 5], MOVE = [3.4, 2, 2, 1.8, 1.8, 1.8, 1.8, 2.2];
 const mixed = (x: number, y: number, k: number) => x + (y - x) * k;
 const GLYPH = "0123456789";
 /** One amount. k = 0 is there, below 0 is still to come, above 0 has gone. Letters go in turn from left to right, rolling as they do. */
@@ -30,7 +30,7 @@ function Conversion() {
   const root = useRef<HTMLElement>(null), pic = useRef<HTMLDivElement>(null), big = useRef<HTMLDivElement>(null), bar = useRef<HTMLInputElement>(null), [now, setNow] = useState(0), go = useRef({ s: 0, aim: null as number | null, rest: 0, held: false });
   useEffect(() => {
     const el = root.current!, box = pic.current!, rows = [...big.current!.children] as HTMLElement[], g = go.current; const mid = { h: 300, y: 0, w: 700 }; let wall: Wall | null = null, id = 0, seen = false, last = 0, t = 0, hold = 0, px = 0.5, py = 0.5, gone = false, shown = -1, drag: { x: number; y: number; s: number; on: boolean } | null = null;
-    Promise.all([import("./wall3d"), document.fonts.load('600 40px "Geist"')]).then(([m]) => { if (gone) return; try { wall = m.mountWall(box, calm, () => el.setAttribute("data-on", "")); frame(performance.now()); } catch { /* No WebGL: the amounts and the bar still tell the story on a plain background. */ } });
+    Promise.all([import("./wall3d"), document.fonts.load('600 40px "Geist"').catch(() => {})]).then(([m]) => { if (gone) return; try { wall = m.mountWall(box, calm, () => el.setAttribute("data-on", "")); frame(performance.now()); } catch { /* No WebGL: the amounts and the bar still tell the story on a plain background. */ } }).catch(() => {});
     const same = (a: number, b: number) => { const A = ACTS[a][1], B = ACTS[b][1]; return [...A].map((c, i) => A.length === B.length && c === B[i]); };
     const frame = (n: number) => {
       const d = clamp((n - last) / 1000, 0, 0.05); last = n; t += d;
@@ -47,7 +47,7 @@ function Conversion() {
     const loop = (n: number) => { if (!seen) return; frame(n); id = requestAnimationFrame(loop); };
     const measure = () => { const m = big.current!.parentElement!.getBoundingClientRect(), v = box.getBoundingClientRect(), foot = el.querySelector(".cxs")!.getBoundingClientRect().top; mid.h = foot - m.top; mid.w = rows[2].offsetWidth || 700; mid.y = m.top + mid.h / 2 - (v.top + v.height / 2); const r = big.current!; r.style.transform = "none"; const b = r.getBoundingClientRect(), o = box.getBoundingClientRect(); r.dataset.off = String(b.top + b.height / 2 - (o.top + o.height / 2)); };
     const ro = new ResizeObserver(measure); ro.observe(box); const io = new IntersectionObserver((all) => { const e = all[all.length - 1]; cancelAnimationFrame(id); seen = e.isIntersecting; if (seen) { last = performance.now(); id = requestAnimationFrame(loop); } }); io.observe(el);
-    const move = (e: PointerEvent) => { const r = box.getBoundingClientRect(); px = (e.clientX - r.left) / r.width; py = (e.clientY - r.top) / r.height; if (drag) { const dx = e.clientX - drag.x; if (!drag.on && Math.abs(dx) > 8) { drag.on = true; g.aim = null; el.setAttribute("data-drag", ""); } if (drag.on) { g.s = clamp(drag.s + (-dx / r.width) * -3.2, 0, N - 1); g.rest = 5; } } else if (e.pointerType === "mouse" && !calm && py > 0 && py < 1) wall?.touch(px, py); };
+    const move = (e: PointerEvent) => { const r = box.getBoundingClientRect(); px = (e.clientX - r.left) / r.width; py = (e.clientY - r.top) / r.height; if (drag) { const dx = e.clientX - drag.x; if (!drag.on && Math.abs(dx) > 8) { drag.on = true; g.aim = null; el.setAttribute("data-drag", ""); } if (drag.on) { g.s = clamp(drag.s + (-dx / r.width) * -3.6, 0, N - 1); g.rest = 5; } } else if (e.pointerType === "mouse" && !calm && py > 0 && py < 1) wall?.touch(px, py); };
     const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest("a,button,input")) return; drag = { x: e.clientX, y: e.clientY, s: Math.min(g.s, N - 1), on: false }; }; const up = () => { if (drag?.on) { g.aim = Math.round(g.s); g.rest = 5; } drag = null; el.removeAttribute("data-drag"); };
     el.addEventListener("pointermove", move, { passive: true }); el.addEventListener("pointerdown", down); addEventListener("pointerup", up); addEventListener("pointercancel", up);
     return () => { gone = true; seen = false; cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); el.removeEventListener("pointermove", move); el.removeEventListener("pointerdown", down); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); wall?.stop(); };
