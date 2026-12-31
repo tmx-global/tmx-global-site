@@ -22,7 +22,7 @@ export function studio(r: T.WebGLRenderer, dark: boolean) {
   return t;
 }
 
-function paint(tier: keyof typeof LOOK) {
+export function paint(tier: keyof typeof LOOK) {
   const c = LOOK[tier], W = 1536, H = 968, k = W / 2048;
   const [a, b] = [0, 1].map(() => { const e = document.createElement("canvas"); e.width = W; e.height = H; return e; });
   const g = a.getContext("2d")!, q = b.getContext("2d")!;
