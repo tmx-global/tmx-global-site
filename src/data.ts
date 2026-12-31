@@ -1,6 +1,6 @@
 // Published TMX figures, in one place. Columns run Black, Gold, Signature, Core.
 export const COLS = ["Black", "Gold", "Signature", "Core"];
-export const LIMITS = { Core: 10, Signature: 25, Gold: 50, Black: 250 }, PRICE = { Core: "$75", Signature: "$250", Gold: "$500", Black: "$1,000" };
+export const PRICE = { Core: "$75", Signature: "$250", Gold: "$500", Black: "$1,000" };
 export const ROWS = `E-wallet monthly fee|$2.75|$3.00|$3.25|$3.25
 E-wallet activation and KYC, one time|$4.00|$4.75|$5.00|$5.50
 Digital asset wallet|$0.85|$0.90|$1.00|$1.15

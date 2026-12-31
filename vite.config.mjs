@@ -22,9 +22,9 @@ const eachPage = () => ({
   name: "each-page", enforce: "post",
   transformIndexHtml: { order: "pre", handler: (html, ctx) => (ctx.server ? html.replace("<!--page-->", head("home")) : html) },
   generateBundle: { order: "post", handler(_, bundle) {
-    const html = String(bundle["index.html"].source), otc = Object.values(bundle).find((f) => f.type === "chunk" && f.facadeModuleId?.endsWith("/src/Otc.tsx"));
+    const html = String(bundle["index.html"].source), own = (name) => Object.values(bundle).find((f) => f.type === "chunk" && f.facadeModuleId?.endsWith(`/src/${name[0].toUpperCase()}${name.slice(1)}.tsx`));
     for (const name of Object.keys(pages)) {
-      const extra = name === "otc" && otc ? `\n<link rel="modulepreload" href="/${otc.fileName}">` : "", source = html.replace("<!--page-->", head(name) + extra);
+      const code = own(name), extra = code ? `\n<link rel="modulepreload" href="/${code.fileName}">` : "", source = html.replace("<!--page-->", head(name) + extra);
       if (name === "home") { bundle["index.html"].source = source; this.emitFile({ type: "asset", fileName: "404.html", source }); }
       else this.emitFile({ type: "asset", fileName: `${name}.html`, source });
     }

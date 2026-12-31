@@ -1,9 +1,8 @@
 // What TMX does, in one compact section. Facts come from TMX's current site and published fee schedule.
 import { useEffect, useRef, useState } from "react";
 import { Morph } from "./Morph";
-import { AnimatePresence, motion, useInView, useReducedMotion, useTransform } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useTransform } from "motion/react";
 import { useScroll } from "./scroll";
-import { SlidingNumber } from "./ui/sliding-number";
 import Flow from "./Flow";
 import { Near, Title } from "./parts";
 
@@ -13,25 +12,19 @@ export function Pair() {
   return <div className="pair" ref={ref} aria-hidden="true"><motion.div className="metal" style={{ x, rotate }}><b>TMX</b><i /><span>Black</span></motion.div>
     <motion.div className="phone" style={{ y }}><em /><div className="metal blue"><b>TMX</b><span>Virtual</span></div><p>Apple Pay</p><p>Google Pay</p></motion.div></div>;
 }
-function Fact({ n, tail = "", pre = "$", children }: { n: number; tail?: string; pre?: string; children: string }) {
-  const ref = useRef<HTMLDivElement>(null), on = useInView(ref, { once: true, amount: 0.7 });
-  return <div className="fact" ref={ref}><strong role="img" aria-label={`${pre}${n}${tail}`}>{pre}<SlidingNumber value={on ? n : 0} />{tail}</strong><p>{children}</p></div>;
-}
-
-export const Facts = () => <section className="factrow" data-light="60,70,.5"><div className="w facts"><Fact n={250} tail=",000">Daily card limit with Black</Fact><Fact n={1} tail=",000,000">Monthly card limit with Black</Fact><Fact n={3} tail=",750">Cash from ATMs every day</Fact><Fact n={150} pre="" tail="+">Countries where TMX cards are supported</Fact></div></section>;
 export const Desk = () => <section className="desk2 rel" data-light="50,56,1" id="otc-desk"><Near className="fill"><Flow lift={-0.045} /></Near><div className="w"><div className="d2top"><Title>The TMX OTC desk</Title><p className="lead">Trade large amounts between dollars and USDT or USDC. You get one price for the whole order, and it settles directly with you.</p></div>
   <div className="d2end"><dl><div><dt>To open</dt><dd>$5,000</dd></div><div><dt>Preferred per trade</dt><dd>$100,000+</dd></div><div><dt>Prices per trade</dt><dd>One</dd></div></dl><a className="btn white" href="/otc">Explore the OTC desk</a></div><p className="d2note">Example trade, before the desk fee</p></div></section>;
 const Ln = ({ a, b }: { a: string; b: string }) => <div className="sl"><span>{a}</span><b>{b}</b></div>;
 const SHEETS = {
   iban: <><p>Account details</p><strong className="num">•••• •••• ••••</strong><Ln a="Account holder" b="Your name" /><Ln a="Type" b="Global IBAN" /><div className="chips">{["SWIFT", "SEPA", "ACH", "Local rails"].map((x) => <i key={x}>{x}</i>)}</div></>,
   send: <><p>Send to a member</p><strong className="num">$500.00</strong><Ln a="From" b="eWallet" /><Ln a="To" b="Another TMX member" /><Ln a="Fee with Black" b="$0.75" /></>,
-  load: <><p>Crypto to card</p><ol className="ccl"><li><b>Crypto</b><span>USDT or USDC</span></li><li><b>Convert</b><span>To dollars</span></li><li><b>Load</b><span>TMX Black</span></li></ol><Ln a="Load fee" b="2.80%, min $2.50" /><Ln a="Daily card limit" b="$250,000" /></>,
+  load: <><p>Crypto to card</p><ol className="ccl"><li><b>Crypto</b><span>USDT or USDC</span></li><li><b>Convert</b><span>To dollars</span></li><li><b>Load</b><span>TMX Black</span></li></ol><Ln a="Load fee" b="2.80%, min $2.50" /><Ln a="To load $1,000" b="$28.00" /></>,
   cash: <><p>Withdraw from an ATM</p><strong className="num">$3,750</strong><Ln a="Limit" b="Every day" /><Ln a="Fee with Black" b="1.50%" /><Ln a="Fee with Core" b="2.25%" /></>,
 };
 export const Sheet = ({ k }: { k: keyof typeof SHEETS }) => <div className="sheet1" aria-hidden="true">{SHEETS[k]}<small>Example</small></div>;
 const JOBS: [keyof typeof SHEETS, string, string, string, string][] = [
   ["iban", "Get paid by wire", "A global IBAN in your name takes international wires.", "/#open", "Open an account"],
-  ["load", "Spend digital assets", "TMX converts your crypto to dollars and loads your card in one smooth flow.", "/cards", "See the cards"],
+  ["load", "Spend digital assets", "TMX converts your crypto to dollars and loads your card in one smooth flow.", "/crypto", "See how it works"],
   ["send", "Pay another member", "Send from your eWallet for a flat fee, from $0.75.", "/fees", "See the fees"],
   ["cash", "Take out cash", "Withdraw up to $3,750 a day from ATMs.", "/fees", "See ATM fees"],
 ];

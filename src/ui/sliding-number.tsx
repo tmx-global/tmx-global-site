@@ -26,12 +26,12 @@ function Digit({ value, place }: { value: number; place: number }) {
   }, [mv, digit, still]);
 
   return (
-    <div className='relative inline-block w-[1ch] leading-none tabular-nums'>
-      <div className='invisible'>0</div>
+    <span className='relative inline-block w-[1ch] leading-none tabular-nums'>
+      <span className='invisible'>0</span>
       {Array.from({ length: 10 }, (_, i) => (
         <Number key={i} mv={mv} number={i} />
       ))}
-    </div>
+    </span>
   );
 }
 
@@ -77,7 +77,7 @@ export function SlidingNumber({
   );
 
   return (
-    <div className='flex items-center'>
+    <span className='flex items-center'>
       {value < 0 && '-'}
       {integerDigits.map((_, index) => (
         <Digit
@@ -98,6 +98,6 @@ export function SlidingNumber({
           ))}
         </>
       )}
-    </div>
+    </span>
   );
 }

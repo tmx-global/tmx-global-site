@@ -1,7 +1,9 @@
 {
-  "home": { "path": "/", "title": "TMX Global | One account for money that moves across borders", "text": "Receive wires to an IBAN in your name. Hold dollars, euros and digital assets. Convert, send and spend from one place.", "photo": "earth" },
-  "accounts": { "path": "/accounts", "title": "Accounts | TMX Global", "text": "A global IBAN, eWallet and crypto wallet behind one login.", "photo": "earth" },
-  "cards": { "path": "/cards", "title": "Cards | TMX Global", "text": "Physical and virtual cards in four memberships: Core, Signature, Gold and Black.", "photo": "" },
-  "otc": { "path": "/otc", "title": "OTC desk | TMX Global", "text": "Large trades between currency and digital assets, made directly with the desk at one agreed price.", "photo": "" },
-  "fees": { "path": "/fees", "title": "Fees | TMX Global", "text": "Pick a route and an amount, and see what each membership pays before you move money.", "photo": "" }
+  "home": {"path": "/", "title": "TMX Global | One account for money that moves across borders", "text": "Receive wires to an IBAN in your name. Hold dollars, euros and digital assets. Convert, send and spend from one place.", "photo": "earth"},
+  "accounts": {"path": "/accounts", "title": "Accounts | TMX Global", "text": "A global IBAN, eWallet and crypto wallet behind one login.", "photo": "earth"},
+  "cards": {"path": "/cards", "title": "Cards | TMX Global", "text": "Physical and virtual cards in four finishes: Core, Signature, Gold and Black.", "photo": ""},
+  "otc": {"path": "/otc", "title": "OTC desk | TMX Global", "text": "Large trades between currency and digital assets, made directly with the desk at one agreed price.", "photo": ""},
+  "fees": {"path": "/fees", "title": "Fees | TMX Global", "text": "Pick a route and an amount, and see what each membership pays before you move money.", "photo": ""},
+  "crypto": {"path": "/crypto", "title": "Crypto to dollars | TMX Global", "text": "Convert USDT or USDC to dollars and load your card in one smooth flow.", "photo": ""},
+  "business": {"path": "/business", "title": "Business | TMX Global", "text": "Receive from clients abroad, hold several currencies and trade large amounts at one price.", "photo": ""}
 }
