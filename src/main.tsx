@@ -7,7 +7,6 @@ import { Money, Near, Safe, Title } from "./parts";
 import Hero from "./Live";
 import Who from "./Who";
 import Wall from "./Wall";
-import Doorway from "./Doorway";
 import { Icon } from "./icons";
 import { LOAD1K } from "./Finishes";
 import { calm } from "./kit";
@@ -26,7 +25,7 @@ const Bend = lazy(() => import("./rb/RippleGrid"));
 const World = lazy(() => import("./world/World"));
 const LIVE = "https://www.tmxglobal.io";
 
-function Cards({ mode, at }: { mode: "fan" | "reel"; at: () => number }) {
+function Cards({ mode, at }: { mode: "fan" | "reel" | "macro"; at: () => number }) {
   const ref = useRef<HTMLDivElement>(null), still = useReducedMotion(), [ready, setReady] = useState(false);
   const live = useRef(at); live.current = at;
   useEffect(() => {
@@ -94,12 +93,12 @@ let lenis: Lenis | null = null;
 const spot = (hash: string) => { const e = /^#[\w-]+$/.test(hash) ? document.querySelector(hash) : null; return e ? e.getBoundingClientRect().top + scrollY - 72 : 0; };
 const glide = (y: number) => (lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y }));
 const STEPS = [["Get an invitation", "TMX accounts open by referral. Use the code from the member who invited you."], ["Choose a membership", "Core, Signature, Gold or Black. Most applications are reviewed in 1 to 3 business days."], ["Fund it and spend", "Wire money to your IBAN, load your card and start using it."]];
-/** The ending: three lines that light as you scroll, beside a door that opens one step at a time. */
+/** The ending: three lines that light as you scroll, beside the Black card. */
 function Open() {
   const ref = useRef<HTMLElement>(null), still = useReducedMotion(), { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] }), [i, setI] = useState(0);
   useEffect(() => p.on("change", (v) => setI(Math.min(2, Math.floor(v * 3)))), [p]);
   const jump = (n: number) => { const e = ref.current!; glide(e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * ((n + 0.5) / 3)); };
-  return <section className="open3 dark rel" data-light="75,48,1|55,26,1" id="open" ref={ref}><div className="hold"><div className="ocv"><Doorway at={() => (still ? 0.8 : [0.12, 0.45, 1][i])} /></div>
+  return <section className="open3 dark rel" data-light="75,48,1|55,26,1" id="open" ref={ref}><div className="hold"><Near className="ocv"><Cards mode="macro" at={() => (still ? 1 : Math.min(1, p.get() * 1.15))} /></Near>
     <div className="w"><h2>Open an account in three steps</h2>
       <ol>{STEPS.map(([a, b], n) => { const on = still || n === i; return <li key={a} data-on={on || undefined}><h3><button onClick={() => jump(n)}>{a}</button></h3><motion.div initial={false} animate={{ height: on ? "auto" : 0, opacity: on ? 1 : 0 }} transition={{ duration: still ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] }} style={{ overflow: "hidden" }}><p>{b}</p></motion.div></li>; })}</ol>
       <Magnetic intensity={0.25} range={120}><a className="btn white" href={LIVE + "/"}>Start your application</a></Magnetic></div></div></section>;

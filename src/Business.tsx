@@ -47,5 +47,5 @@ export default function Business() {
     <div className="w"><div><SplitText tag="h1" text="Your company, in every currency it works in" splitType="words" effect="rise" trigger="load" delay={50} duration={0.9} textAlign="left" /><p className="lead">Receive from clients abroad, hold dollars, euros and digital assets, and trade large amounts at one price.</p><div className="act"><a className="btn white" href="mailto:info@tmxglobal.io?subject=TMX%20for%20business">Contact the team</a><a className="txt" href="#split">See a payment split</a></div></div></div></section>
     <Split /><Corridors /><Clock />
     <section className="have band" data-light="24,50,.8"><div className="w"><Title>What comes with a business account</Title><ul>{HAVE.map(([i, a, b]) => <li key={a}><Icon name={i} /><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>
-    <Faq keys={["who", "time", "size", "cost"]} /><Join h="Open the door to your next market" /></main>;
+    <Faq keys={["who", "time", "size", "cost"]} /><Join h="Open up your next market" /></main>;
 }
