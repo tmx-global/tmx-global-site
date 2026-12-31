@@ -11,7 +11,7 @@ export function useFrame(ref: RefObject<Element | null>, fn: (t: number, d: numb
   useEffect(() => {
     let id = 0, last = 0, clock = 0, seen = false;
     const go = (n: number) => { const d = clamp((n - last) / 1000, 0, 0.05); last = n; clock += d; f.current(calm ? 4 : clock, d); if (seen) id = requestAnimationFrame(go); };
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; cancelAnimationFrame(id); if (seen) { last = performance.now(); id = requestAnimationFrame(go); } });
+    const io = new IntersectionObserver((all) => { const e = all[all.length - 1]; seen = e.isIntersecting; cancelAnimationFrame(id); if (seen) { last = performance.now(); id = requestAnimationFrame(go); } });
     io.observe(ref.current!); return () => { seen = false; io.disconnect(); cancelAnimationFrame(id); };
   }, [ref]);
 }

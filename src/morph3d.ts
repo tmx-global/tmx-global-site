@@ -1,16 +1,17 @@
-// One cloud of light that takes a new shape for each thing the account does: a globe, a card, two members, banknotes.
+// One cloud of light that takes a new shape for each thing the account does: a bank, a card, two members, banknotes.
 import * as T from "three";
-import { geoEquirectangular, geoInterpolate, geoPath } from "d3-geo";
-import { feature } from "topojson-client";
-import topo from "world-atlas/countries-110m.json";
 const R = Math.random, TAU = Math.PI * 2;
 function ink(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true })!; g.fillStyle = g.strokeStyle = "#fff"; draw(g); const d = g.getImageData(0, 0, w, h).data, out: number[] = []; for (let i = 3; i < d.length; i += 4) if (R() * 255 < d[i]) out.push((i - 3) / 4); return out; }
 const pick = (a: number[]) => a[Math.floor(R() * a.length)];
-function globe(n: number) {
-  const W = 1440, H = 720, land = ink(W, H, (g) => { const p = geoPath(geoEquirectangular().scale(W / TAU).translate([W / 2, H / 2]), g); g.beginPath(); p((feature(topo as any, (topo as any).objects.countries) as any)); g.fill(); }), out = new Float32Array(n * 3);
-  const put = (i: number, lon: number, lat: number, r: number) => { const a = (lon * Math.PI) / 180, b = (lat * Math.PI) / 180; out[i * 3] = Math.cos(b) * Math.sin(a) * r; out[i * 3 + 1] = Math.sin(b) * r; out[i * 3 + 2] = Math.cos(b) * Math.cos(a) * r; };
-  const C: [number, number][] = [[-74, 40.7], [-0.1, 51.5], [55.3, 25.2], [103.8, 1.35], [139.7, 35.7], [-46.6, -23.5], [28, -26.2], [151.2, -33.9], [8.5, 47.4]], arcs = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [1, 6], [3, 7], [0, 8], [5, 6], [8, 2]].map(([a, b]) => geoInterpolate(C[a], C[b]));
-  for (let i = 0; i < n; i++) { const u = R(); if (u < 0.72) { let k = pick(land), y = Math.floor(k / W); while (R() > Math.cos((y / H - 0.5) * Math.PI)) { k = pick(land); y = Math.floor(k / W); } put(i, ((k % W) / W) * 360 - 180, 90 - (y / H) * 180, 0.92); } else if (u < 0.92) { const t = R(), [a, b] = arcs[Math.floor(R() * arcs.length)](t); put(i, a, b, 0.92 + Math.sin(t * Math.PI) * 0.2 + R() * 0.006); } else { const z = R() * 2 - 1, a = R() * TAU, s = Math.sqrt(1 - z * z) * 0.915; out[i * 3] = Math.cos(a) * s; out[i * 3 + 1] = z * 0.915; out[i * 3 + 2] = Math.sin(a) * s; } }
+/** A bank front with real depth: steps, six columns, a beam and a roof. */
+function bank(n: number) {
+  const out = new Float32Array(n * 3), box = (w: number, h: number, d: number, y: number): [number, number, number] => { const f = R(), x = (R() - 0.5) * w, v = y + R() * h; return f < 0.62 ? [x, v, R() < 0.8 ? d / 2 : -d / 2] : f < 0.86 ? [x, R() < 0.6 ? y + h : y, (R() - 0.5) * d] : [R() < 0.5 ? -w / 2 : w / 2, v, (R() - 0.5) * d]; };
+  for (let i = 0; i < n; i++) { const u = R(); let p: [number, number, number];
+    if (u < 0.2) { const k = Math.floor(R() * 3); p = box(1.9 - k * 0.12, 0.062, 0.86 - k * 0.1, -0.78 + k * 0.066); }
+    else if (u < 0.66) { const k = Math.floor(R() * 6), back = R() < 0.25, a = Math.round(R() * 14) / 14 * TAU + (R() - 0.5) * 0.1, y = R(), r = 0.083 * (1 - y * 0.14) + (y > 0.95 || y < 0.04 ? 0.022 : 0); p = [-0.7 + k * 0.28 + Math.cos(a) * r, -0.57 + y * 0.86, (back ? -0.24 : 0.24) + Math.sin(a) * r]; }
+    else if (u < 0.8) p = box(1.72, 0.11, 0.72, 0.3);
+    else { const e = R(), t = R(); if (e < 0.56) { const x = R() * 2 - 1; p = [x * 0.93, (1 - Math.abs(x)) * 0.36 + 0.42 + (R() - 0.5) * 0.024, (R() - 0.5) * 0.76]; } else if (e < 0.72) p = [(R() * 2 - 1) * 0.93, 0.42, 0.37]; else { const x = (R() * 2 - 1) * 0.86; p = [x, 0.42 + t * (1 - Math.abs(x) / 0.93) * 0.36, 0.36]; } }
+    out.set([p[0] * 0.84, p[1] * 0.84 + 0.02, p[2] * 0.84], i * 3); }
   return out;
 }
 const flat = (n: number, hits: number[], w: number, h: number, scale: number, z: (i: number) => [number, number, number]) => { const out = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const k = pick(hits), [dx, dy, dz] = z(i); out[i * 3] = (((k % w) + R()) / w - 0.5) * scale + dx; out[i * 3 + 1] = -((Math.floor(k / w) + R()) / h - 0.5) * scale * (h / w) + dy; out[i * 3 + 2] = dz; } return out; };
@@ -38,7 +39,7 @@ void main(){ float t=ez(clamp(p*1.45-rnd.x*.45,0.,1.)), fly=t*(1.-t)*4.; vec3 q=
   col=mix(vec3(.30,.66,1.),vec3(.93,.97,1.),clamp(rnd.y*.7+q.z*.45+fly*.4,0.,1.)); a=(.35+.5*rnd.y+.15*shimmer)*mix(.22,1.,smoothstep(-.9,.35,q.z)); }`;
 const FRAG = `varying float a; varying vec3 col; void main(){float d=length(gl_PointCoord-.5); gl_FragColor=vec4(col,a*smoothstep(.5,.15,d));}`;
 export function mountMorph(host: HTMLElement, index: () => number, still = false) {
-  const small = innerWidth < 821, n = small ? 15000 : 40000, shapes = [globe(n), card(n), members(n), notes(n)], r = new T.WebGLRenderer({ alpha: true }), dpr = Math.min(devicePixelRatio, 2); r.setPixelRatio(dpr);
+  const small = innerWidth < 821, n = small ? 15000 : 40000, shapes = [bank(n), card(n), members(n), notes(n)], r = new T.WebGLRenderer({ alpha: true }), dpr = Math.min(devicePixelRatio, 2); r.setPixelRatio(dpr);
   const geo = new T.BufferGeometry(), from = new T.BufferAttribute(shapes[index()].slice(), 3), to = new T.BufferAttribute(shapes[index()].slice(), 3); geo.setAttribute("position", from); geo.setAttribute("to", to); geo.setAttribute("rnd", new T.BufferAttribute(new Float32Array(n * 4).map(R), 4));
   const mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { p: { value: 1 }, time: { value: 0 }, px: { value: 1 }, spin: { value: 0 }, mouse: { value: new T.Vector3(9, 9, 0) } } }), u = mat.uniforms, dots = new T.Points(geo, mat), scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 30); dots.frustumCulled = false; scene.add(dots); host.append(r.domElement); r.domElement.style.cssText = "display:block;width:100%;height:100%";
   let cur = index(), id = 0, seen = true, last = 0, want = 0, hw = 1, hh = 1, spin = 0.3;
@@ -49,6 +50,6 @@ export function mountMorph(host: HTMLElement, index: () => number, still = false
     u.p.value = Math.min(1, u.p.value + dt / (next !== cur ? 0.7 : 1.5)); if (!still) u.time.value = now / 1000; u.mouse.value.z += (want - u.mouse.value.z) * 0.08;
     const goal = cur === 0 ? now / 5200 : [0, -0.42, 0.22, -0.4][cur] + (still ? 0 : Math.sin(now / 1900) * 0.2); if (cur === 0 && !still) { spin += dt * 0.19; } else { const g = still && cur === 0 ? 0.3 : goal, k = Math.round((spin - g) / TAU) * TAU; spin += (g + k - spin) * (still ? 1 : 0.05); } u.spin.value = -spin; dots.rotation.x = cur === 0 ? 0.25 : 0.12;
     r.render(scene, cam); id = requestAnimationFrame(frame); };
-  const kick = () => { if (!id) id = requestAnimationFrame(frame); }, ro = new ResizeObserver(() => { size(); kick(); }), io = new IntersectionObserver(([x]) => { seen = x.isIntersecting; last = 0; if (seen) kick(); }); ro.observe(host); io.observe(host); if (!still) addEventListener("pointermove", move, { passive: true });
+  const kick = () => { if (!id) id = requestAnimationFrame(frame); }, ro = new ResizeObserver(() => { size(); kick(); }), io = new IntersectionObserver((all) => { const x = all[all.length - 1]; seen = x.isIntersecting; last = 0; if (seen) kick(); }); ro.observe(host); io.observe(host); if (!still) addEventListener("pointermove", move, { passive: true });
   return () => { seen = false; cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); removeEventListener("pointermove", move); geo.dispose(); mat.dispose(); r.dispose(); r.domElement.remove(); };
 }

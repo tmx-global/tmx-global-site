@@ -2,7 +2,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import SplitText from "./rb/SplitText";
-import { Photo } from "./Film";
+import Dial from "./Dial";
 import { Tilted } from "./Live";
 import { COLS, PRICE, ROWS } from "./data";
 import Features, { Pair } from "./Features";
@@ -37,7 +37,7 @@ export const Join = ({ h }: { h: string }) => <section className="join calmj rel
 export const Grid = ({ names, cap }: { names: string[]; cap: string }) => <div className="scroll" tabIndex={0} role="region" aria-label={cap}><table><caption>{cap}</caption><thead><tr><th scope="col">Fee</th>{COLS.map((c) => <th scope="col" key={c}>{c}</th>)}</tr></thead><tbody>{names.map((n) => <tr key={n}><th scope="row">{n}</th>{row(n).map((x, i) => <td key={i}>{x}</td>)}</tr>)}</tbody></table></div>;
 
 export const AccountsPage = () => <main>
-  <section className="hero4 acch rel" data-light="50,70,.8"><Photo name="earth" /><div className="w"><SplitText tag="h1" text="One account for money that moves across borders" splitType="words" effect="rise" trigger="load" delay={50} duration={0.9} textAlign="center" />
+  <section className="hero4 acch rel" data-light="50,70,.8"><Dial /><div className="w"><SplitText tag="h1" text="One account for money that moves across borders" splitType="words" effect="rise" trigger="load" delay={50} duration={0.9} textAlign="center" />
     <p className="lead">Receive wires to an IBAN in your name. Hold dollars, euros and digital assets. Convert, send and spend from one place.</p><div className="act"><a className="btn white" href="/#open">Open an account</a><a className="txt" href="/fees">See the fees</a></div><Tilted /></div></section>
   <Pockets /><Features />
   <section className="band tbl" data-light="30,50,.45"><div className="w"><Grid cap="Account fees by membership" names={["E-wallet monthly fee", "E-wallet activation and KYC, one time", "Digital asset wallet", "E-wallet to digital assets", "Transfer to another member"]} /><p className="note">Percentage fees apply to the transaction value. Fees can change with notice.</p></div></section>

@@ -31,7 +31,7 @@ export default function Routes() {
     if (still) { draw(4.5); return; }
     let id = 0, t0 = 0, spent = 0, seen = true; draw(0);
     const tick = (n: number) => { id = 0; if (!seen) return; if (t0) spent += Math.min(0.1, (n - t0) / 1000); t0 = n; if (spent >= LEG) return setI((v) => (v + 1) % PAY.length); draw(spent); id = requestAnimationFrame(tick); };
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; t0 = 0; if (seen && !id) id = requestAnimationFrame(tick); }); io.observe(s);
+    const io = new IntersectionObserver((all) => { const e = all[all.length - 1]; seen = e.isIntersecting; t0 = 0; if (seen && !id) id = requestAnimationFrame(tick); }); io.observe(s);
     return () => { seen = false; cancelAnimationFrame(id); io.disconnect(); };
   }, [i, still, k]);
   return <div className="routes" role="img" aria-label="Example payments crossing the Atlantic at night: a wire from New York to London, a transfer from Madrid to New York and a card payment in Paris"><img src="/earth.webp" alt="" />

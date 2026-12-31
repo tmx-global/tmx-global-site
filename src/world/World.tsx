@@ -57,9 +57,11 @@ export default function World() {
       for (const t of TINY) { const a = proj(t.p); if (a && Math.hypot(a[0] - mx, a[1] - my) < 6 && Math.cos(((t.p[0] - at[0]) * Math.PI) / 180) > 0.5) return { n: t.n, c: t, f: SHAPES.find((f: any) => own(f) === t) }; }
       const f = SHAPES.find((f: any) => geoContains(f, at)); return f ? { n: own(f)?.n ?? f.properties.name, c: own(f), f } : null;
     };
-    const move = (e: PointerEvent) => { if (e.pointerType === "touch") return; const b = c.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; }, leave = () => { mx = my = -1; };
+    let vx = 0, vy = 0, tx3 = 0, ty3 = 0, lift = 0, held: Hit | null = null;
+    // offsetX and offsetY stay true while the map is tilted in 3D.
+    const move = (e: PointerEvent) => { if (e.pointerType === "touch") return; mx = e.offsetX; my = e.offsetY; const b = c.parentElement!.getBoundingClientRect(); vx = e.clientX - b.left; vy = e.clientY - b.top; }, leave = () => { mx = my = -1; };
     // Tap or click picks the country under it, open water clears the choice.
-    const click = (e: MouseEvent) => { const b = c.getBoundingClientRect(), a = mx, z = my; mx = e.clientX - b.left; my = e.clientY - b.top; const t = projNow && look(projNow); mx = a; my = z; if (t?.c) choose(t.c); else if (!t) { setPick(null); setQ(""); } };
+    const click = (e: MouseEvent) => { const a = mx, z = my; mx = e.offsetX; my = e.offsetY; const t = projNow && look(projNow); mx = a; my = z; if (t?.c) choose(t.c); else if (!t) { setPick(null); setQ(""); } };
     let projNow: any = null;
     c.addEventListener("pointermove", move); c.addEventListener("pointerleave", leave); c.addEventListener("click", click);
     const frame = (now: number) => {
@@ -74,51 +76,64 @@ export default function World() {
       zoom += (want - zoom) * e;
       
       // The globe nearly fills the height. On phones the flat map stays tall and drifts sideways instead of shrinking.
-      const slim = w < 820, flatR = slim ? (h * 0.29) / 1.38 : Math.min((h * 0.47) / 1.38, (w * 0.5) / 3.14), ballR = slim ? Math.min(h * 0.29, w * 0.47) : Math.min(h * 0.455, w * 0.36), mix = clamp(k * 1.15);
+      const slim = w < 820, flatR = slim ? (h * 0.29) / 1.38 : Math.min((h * 0.47) / 1.38, (w * 0.5) / 3.14), ballR = slim ? Math.min(h * 0.29, w * 0.47) : Math.min(h * 0.375, w * 0.36), mix = clamp(k * 1.15);
       const R = (flatR + (ballR - flatR) * mix) * zoom;
       const tx = s ? -s.p[0] * (Math.PI / 180) * R * flat : 0, ty = s ? s.p[1] * (Math.PI / 180) * R * flat : 0;
       cx += (tx - cx) * e; cy += (ty - cy) * e;
       const now2 = [k, lon, lat, zoom, cx, cy].map((x) => x.toFixed(3)).join() + s?.n;
       const spot = now2 + mx + "," + my, moved = spot !== was; was = spot;
       if (still && now2 === key && !moved) return; key = now2;
-      const proj = unroll(k).scale(R).translate([w * (slim ? 0.5 : 0.5 + 0.13 * mix) + cx, h * (slim ? 0.67 : 0.53) + cy + (1 - k) * (R / zoom) * 0.12]).rotate([-lon, -lat]).precision(0.7); projNow = proj;
+      const proj = unroll(k).scale(R).translate([w * 0.5 + cx, h * (slim ? 0.67 : 0.47) + cy + (1 - k) * (R / zoom) * 0.12]).rotate([-lon, -lat]).precision(0.7); projNow = proj;
       const path = geoPath(proj, g);
+      // Flat, the map becomes a raised model on a table: it leans back, follows the mouse and sways a little.
+      const px = mx < 0 ? 0 : vx / w - 0.5, py = mx < 0 ? 0 : vy / h - 0.5; tx3 += (px - tx3) * e * 0.6; ty3 += (py - ty3) * e * 0.6;
+      const lean = flat * (slim ? 20 : s ? 24 : 33), sway = still ? 0 : Math.sin(now / 3800) * 1.5 * flat; c.style.transform = flat < 0.002 ? "" : `perspective(${slim ? 1100 : 1500}px) rotateX(${(lean - ty3 * 7 * flat).toFixed(2)}deg) rotateY(${(tx3 * 9 * flat + sway).toFixed(2)}deg) scale(${(1 + flat * (slim ? 0.06 : 0.1)).toFixed(3)})`;
+      const deep = (slim ? 8 : 13) * flat * Math.min(1.6, zoom);
       if (moved) {
         const next = mx < 0 ? null : look(proj);
         if (next?.n !== hit?.n) { hit = next; setOver(next); c.style.cursor = next?.c ? "pointer" : ""; }
-        if (hit && tip.current) tip.current.style.transform = `translate(${clamp(mx, 110, w - 110)}px,${c.offsetTop + my - 22}px) translate(-50%,-100%)`;
+        if (hit && tip.current) tip.current.style.transform = `translate(${clamp(vx, 110, w - 110)}px,${vy - 22}px) translate(-50%,-100%)`;
       }
-      const fill = (o: any, f: string) => { g.beginPath(); path(o); g.fillStyle = f; g.fill(); g.strokeStyle = "#07172a"; g.lineWidth = 0.7; g.stroke(); };
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-      if (k > 0.02) { g.globalAlpha = clamp(k * 1.6); const x0 = w * (slim ? 0.5 : 0.5 + 0.13 * mix) + cx, y0 = h * (slim ? 0.67 : 0.53) + cy;
+      if (k > 0.02) { g.globalAlpha = clamp(k * 1.6); const x0 = w * 0.5 + cx, y0 = h * (slim ? 0.67 : 0.47) + cy;
         if (k > 0.5) { const halo = g.createRadialGradient(x0, y0, R * 0.92, x0, y0, R * 1.32); halo.addColorStop(0, "#4aa8ee40"); halo.addColorStop(1, "#4aa8ee00"); g.globalAlpha = clamp((k - 0.5) * 2); g.fillStyle = halo; g.fillRect(0, 0, w, h); g.globalAlpha = clamp(k * 1.6); }
         const sea = g.createRadialGradient(x0 - R * 0.4, y0 - R * 0.5, R * 0.1, x0, y0, R * 1.5); sea.addColorStop(0, "#0e4070"); sea.addColorStop(1, "#050e1b"); g.beginPath(); path({ type: "Sphere" } as any); g.fillStyle = sea; g.fill(); g.globalAlpha = 1; }
       g.beginPath(); path(GRID); g.strokeStyle = "#6bbcff1c"; g.lineWidth = 0.7; g.stroke();
-      g.globalAlpha = s ? 0.3 : 1; fill(GY, "#2a80c8"); fill(GN, "#24374d"); fill(GR, "#15263a"); g.globalAlpha = 1;
+      
+      const cut = (o: any) => { const t = new Path2D(); geoPath(proj, t as any)(o); return t; }, land: [Path2D, string, string, string][] = [[cut(GY), s ? "#143b5e" : "#2a80c8", "#0c3157", "#07172a"], [cut(GN), s ? "#16273a" : "#2c425b", "#111e2e", "#07172a"], [cut(GR), "#15263a", "#0d1826", "#07172a"]];
+      const at = (y: number, f: () => void) => { g.save(); g.translate(0, y); f(); g.restore(); };
+      if (deep > 0.5) { g.fillStyle = "#02070e"; for (const [y, a] of [[deep + 22, 0.22], [deep + 13, 0.3], [deep + 6, 0.4]]) { g.globalAlpha = a * flat; at(y, () => land.forEach((l) => g.fill(l[0]))); } g.globalAlpha = 1; for (let y = deep; y > 0; y -= 1.5) at(y, () => land.forEach((l) => { g.fillStyle = l[2]; g.fill(l[0]); })); }
+      // Light travels slowly across the supported countries.
+      const sweep = still ? 0.55 : ((now / 11000) % 1.5) - 0.25, shine = g.createLinearGradient(w * (sweep - 0.3), 0, w * (sweep + 0.3), h * 0.35); shine.addColorStop(0, "#2272b8"); shine.addColorStop(0.5, k < 0.35 ? "#6fc0f8" : "#3b93dc"); shine.addColorStop(1, "#2272b8");
+      land.forEach((l, i) => { g.fillStyle = !i && !s ? shine : l[1]; g.fill(l[0]); g.strokeStyle = l[3]; g.lineWidth = 0.7; g.stroke(l[0]); });
+      if (flat > 0.1) at(-0.8, () => { g.globalAlpha = 0.28 * flat * (s ? 0.4 : 1); g.strokeStyle = "#bfe3ff"; g.lineWidth = 0.6; g.stroke(land[0][0]); g.globalAlpha = 1; });
+      // The country under the mouse, or the chosen one, rises out of the map.
+      const raise = (f: any, top: string, wall: string, by: number) => { const t = cut(f); for (let y = 0; y < by; y += 1.5) at(-y, () => { g.fillStyle = wall; g.fill(t); }); at(-by, () => { g.fillStyle = top; g.fill(t); g.strokeStyle = "#e6f4ff"; g.lineWidth = 0.9; g.stroke(t); }); };
+      if (hit) held = hit; lift += ((hit ? 1 : 0) - lift) * (still ? 1 : 1 - Math.exp(-dt * 11)); if (!hit && lift < 0.02) held = null;
       if (!s) { g.lineCap = "round"; ROUTES.forEach((r, i) => {
         const head = still ? 48 : ((now / 3600 + i * 0.37) % 1.35) * 48; let prev: number[] | null = null;
         for (let j = 0; j <= 48; j++) {
           const q = r[j], cosd = Math.sin((q[1] * Math.PI) / 180) * Math.sin((lat * Math.PI) / 180) + Math.cos((q[1] * Math.PI) / 180) * Math.cos((lat * Math.PI) / 180) * Math.cos(((q[0] - lon) * Math.PI) / 180);
           const a = k > 0.35 && cosd < 0.04 ? null : proj(q); if (!a) { prev = null; continue; }
-          const pt = [a[0], a[1] - Math.sin((j / 48) * Math.PI) * R * 0.09];
-          if (prev && Math.abs(pt[0] - prev[0]) < R) { const d2 = head - j, hot = d2 >= 0 && d2 < 13 ? 1 - d2 / 13 : 0; g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(pt[0], pt[1]); g.strokeStyle = hot ? `rgba(255,255,255,${0.25 + hot * 0.75})` : "rgba(190,226,255,.24)"; g.lineWidth = hot ? 1.2 + hot * 1.6 : 1; g.stroke(); }
-          if (j === 0 || j === 48) { g.beginPath(); g.arc(a[0], a[1], 5.5, 0, 7); g.fillStyle = "#ffc98540"; g.fill(); g.beginPath(); g.arc(a[0], a[1], 2.2, 0, 7); g.fillStyle = "#ffe3bd"; g.fill(); }
+          const pt = [a[0], a[1] - Math.sin((j / 48) * Math.PI) * R * (0.09 + 0.1 * flat)];
+          if (prev && Math.abs(pt[0] - prev[0]) < R) { const d2 = head - j, hot = d2 >= 0 && d2 < 13 ? 1 - d2 / 13 : 0; if (flat > 0.1) { const b4 = proj(r[j - 1]); if (b4) { g.beginPath(); g.moveTo(b4[0], b4[1]); g.lineTo(a[0], a[1]); g.strokeStyle = `rgba(2,10,20,${0.3 * flat})`; g.lineWidth = 2.4; g.stroke(); } } g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(pt[0], pt[1]); g.strokeStyle = hot ? `rgba(255,255,255,${0.25 + hot * 0.75})` : "rgba(190,226,255,.24)"; g.lineWidth = hot ? 1.2 + hot * 1.6 : 1; g.stroke(); }
+          if (j === 0 || j === 48) { if (flat > 0.1) { const tall = (20 + (still ? 0 : Math.sin(now / 900 + i * 1.7 + j) * 8)) * flat, beam = g.createLinearGradient(0, a[1] - tall, 0, a[1]); beam.addColorStop(0, "#ffe3bd00"); beam.addColorStop(1, "#ffe3bd"); g.fillStyle = beam; g.fillRect(a[0] - 0.9, a[1] - tall, 1.8, tall); } g.beginPath(); g.arc(a[0], a[1], 5.5, 0, 7); g.fillStyle = "#ffc98540"; g.fill(); g.beginPath(); g.arc(a[0], a[1], 2.2, 0, 7); g.fillStyle = "#ffe3bd"; g.fill(); }
           prev = pt;
         }
       }); }
-      if (hit?.f) fill(hit.f, hit.c ? (hit.c.x ? "#5f7590" : "#8fcbff") : "#3b4d63");
+      if (held?.f) raise(held.f, held.c ? (held.c.x ? "#5f7590" : "#8fcbff") : "#3b4d63", held.c && !held.c.x ? "#1c64a4" : "#22344a", lift * deep * 1.1);
       if (s) {
-        const f = SHAPES.find((f: any) => own(f) === s), col = s.x ? "#7f95b0" : "#4aa8ee"; if (f) fill(f, col);
+        const f = SHAPES.find((f: any) => own(f) === s), col = s.x ? "#7f95b0" : "#4aa8ee"; if (f) raise(f, col, s.x ? "#33475e" : "#14548f", deep * 1.3);
         const far = ((near(0, s.p[0] - lon) * Math.PI) / 180) * k;
         if (Math.cos(far) * Math.cos(((s.p[1] - lat) * Math.PI) / 180 * k) > 0) {
-          const [x, y] = proj(s.p)!, t = still ? 0.4 : (now / 1800) % 1;
+          const [x, y0] = proj(s.p)!, y = y0 - deep * 1.3, t = still ? 0.4 : (now / 1800) % 1;
           g.beginPath(); g.arc(x, y, 5, 0, 7); g.fillStyle = "#fff"; g.fill(); g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fillStyle = col; g.fill();
           g.beginPath(); g.arc(x, y, 7 + t * 26, 0, 7); g.globalAlpha = 1 - t; g.strokeStyle = col; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1;
         }
       }
     };
     const ro = new ResizeObserver(size); ro.observe(c); size();
-    const io = new IntersectionObserver(([x]) => { on = x.isIntersecting; if (on && !id) { last = performance.now(); id = requestAnimationFrame(frame); } }); io.observe(c);
+    const io = new IntersectionObserver((all) => { const x = all[all.length - 1]; on = x.isIntersecting; if (on && !id) { last = performance.now(); id = requestAnimationFrame(frame); } }); io.observe(c);
     return () => { c.removeEventListener("pointermove", move); c.removeEventListener("pointerleave", leave); c.removeEventListener("click", click); on = false; cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); };
   }, [p, still]);
 

@@ -9,7 +9,7 @@ export function Near({ children, className = "bg" }: { children: ReactNode; clas
   const ref = useRef<HTMLDivElement>(null), [on, setOn] = useState(false);
   useEffect(() => {
     const e = ref.current!;
-    const io = new IntersectionObserver(([x]) => {
+    const io = new IntersectionObserver((all) => { const x = all[all.length - 1];
       if (!x.isIntersecting) e.querySelectorAll("canvas").forEach((c) => ((c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null)?.getExtension("WEBGL_lose_context")?.loseContext());
       setOn(x.isIntersecting);
     }, { rootMargin: "700px 0px" });

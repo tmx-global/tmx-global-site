@@ -61,6 +61,7 @@ function plate() {
 }
 
 /** mode "fan": all four spread out. mode "reel": progress() 0..3 brings one tier at a time to the front. mode "macro": progress() 0..1 turns the Black card, always whole and in frame. */
+let dealt = false; // the four cards are dealt in once per visit, then simply there when you scroll back
 export function mountCards(host: HTMLElement, mode: "fan" | "reel" | "macro", progress: () => number, onReady: () => void) {
   const macro = mode === "macro", dark = mode !== "fan", calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const r = new T.WebGLRenderer({ antialias: true, alpha: true });
@@ -82,7 +83,7 @@ export function mountCards(host: HTMLElement, mode: "fan" | "reel" | "macro", pr
     return m;
   });
   host.appendChild(r.domElement); r.domElement.setAttribute("aria-hidden", "true");
-  let px = 0, py = 0, mx = 0, my = 0, cur = progress(), seen = true, id = 0, born = 0, last = 0, told = false;
+  let px = 0, py = 0, mx = 0, my = 0, cur = progress(), seen = true, id = 0, born = 0, last = 0, told = false; const shown = dealt || calm;
   const size = () => {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); cam.aspect = w / h;
@@ -103,14 +104,17 @@ export function mountCards(host: HTMLElement, mode: "fan" | "reel" | "macro", pr
       m.rotation.set(-0.42 + o * 1.15 + my * 0.1 + Math.sin(t * 0.7) * 0.025, 0.3 + o * 0.5 + mx * 0.28, 0.1 - o * 0.25);
     });
     else cards.forEach((m, i) => {
-      const k = 1 - Math.pow(1 - Math.min(Math.max((t - 0.15 - i * 0.13) / 1.3, 0), 1), 4), s = 1 + cur * 0.55;
+      const k = shown ? 1 : 1 - Math.pow(1 - Math.min(Math.max((t - 0.15 - i * 0.13) / 1.3, 0), 1), 4), s = 1 + cur * 0.55;
       m.position.set((2.1 - i * 1.4) * s - 0.3, (3.6 - i * 2.35) * s - (1 - k) * 13 + Math.sin(t * 0.8 + i * 0.7) * 0.1, (-5 + i * 2.75) * s);
       m.rotation.set(-0.62 + (1 - k) * 1.1 + my * 0.07, 0.34 + mx * 0.16 - cur * 0.5, 0.2 + (1 - k) * 0.35);
     });
     r.render(scene, cam); if (!told) { told = true; onReady(); }
   };
-  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; if (seen && !id) id = requestAnimationFrame(frame); }, { rootMargin: "80px" });
+  const io = new IntersectionObserver((all) => { const e = all[all.length - 1]; seen = e.isIntersecting; last = 0; if (seen && !id) id = requestAnimationFrame(frame); }, { rootMargin: "80px" });
   const ro = new ResizeObserver(size); size(); ro.observe(host); io.observe(host); addEventListener("pointermove", move, { passive: true });
+  // A second check while scrolling, so the cards can never sit still on screen.
+  const wake = () => { if (id) return; const b = host.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight) { seen = true; last = 0; id = requestAnimationFrame(frame); } };
+  addEventListener("scroll", wake, { passive: true });
   id = requestAnimationFrame(frame);
-  return () => { cancelAnimationFrame(id); io.disconnect(); ro.disconnect(); removeEventListener("pointermove", move); junk.forEach((d) => d.dispose()); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };
+  return () => { removeEventListener("scroll", wake); if (mode === "fan") dealt = true; cancelAnimationFrame(id); io.disconnect(); ro.disconnect(); removeEventListener("pointermove", move); junk.forEach((d) => d.dispose()); r.dispose(); r.forceContextLoss(); r.domElement.remove(); };
 }

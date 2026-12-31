@@ -48,7 +48,7 @@ export function mountFlow(host: HTMLElement, progress: () => number, lift = 0, s
   const move = (e: PointerEvent) => { const b = host.getBoundingClientRect(), x = ((e.clientX - b.left) / b.width) * 2 - 1, y = 1 - ((e.clientY - b.top) / b.height) * 2; want = Math.abs(x) < 1 && Math.abs(y) < 1 && e.pointerType === "mouse" ? 1 : 0; u.mouse.value.x = x * halfW; u.mouse.value.y = y * halfH - dots.position.y; };
   const frame = (now: number) => { id = 0; if (!seen) return; u.time.value = still ? 0 : now / 1000; u.p.value += (progress() - u.p.value) * (last ? 0.14 : 1); last = now; u.mouse.value.z += (want - u.mouse.value.z) * 0.08; r.render(scene, cam); if (!still) id = requestAnimationFrame(frame); };
   const kick = () => { if (!id) id = requestAnimationFrame(frame); };
-  const ro = new ResizeObserver(() => { size(); kick(); }), io = new IntersectionObserver(([x]) => { seen = x.isIntersecting; if (seen) kick(); }); ro.observe(host); io.observe(host); if (!still) addEventListener("pointermove", move, { passive: true });
+  const ro = new ResizeObserver(() => { size(); kick(); }), io = new IntersectionObserver((all) => { const x = all[all.length - 1]; seen = x.isIntersecting; if (seen) kick(); }); ro.observe(host); io.observe(host); if (!still) addEventListener("pointermove", move, { passive: true });
   return () => { seen = false; cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); removeEventListener("pointermove", move); geo.dispose(); mat.dispose(); r.dispose(); r.domElement.remove(); };
 }
 /** Dollars, then USDT, then back, with a pause on each so both can be read. */

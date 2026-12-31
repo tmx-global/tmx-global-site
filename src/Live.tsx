@@ -16,7 +16,7 @@ export function Account() {
   const still = useReducedMotion(), ref = useRef<HTMLDivElement>(null), [n, setN] = useState(0);
   useEffect(() => {
     if (still) return; let id = 0;
-    const io = new IntersectionObserver(([x]) => { clearInterval(id); if (x.isIntersecting) id = window.setInterval(() => setN((v) => (v + 1) % (LOOP.length + 1)), 2600); });
+    const io = new IntersectionObserver((all) => { const x = all[all.length - 1]; clearInterval(id); if (x.isIntersecting) id = window.setInterval(() => setN((v) => (v + 1) % (LOOP.length + 1)), 2600); });
     io.observe(ref.current!); return () => { clearInterval(id); io.disconnect(); };
   }, [still]);
   const done = LOOP.slice(0, n), bal = START + done.reduce((a, e) => a + e.c, 0), list = [...done.map((e, i) => ({ ...e, k: `n${i}` })).reverse(), ...PAST.map((e, i) => ({ ...e, k: `p${i}` }))].slice(0, 5), now = LOOP[n - 1];
