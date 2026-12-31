@@ -12,3 +12,4 @@ ATM withdrawal|1.50%|1.75%|2.00%|2.25%
 ATM balance inquiry|$1.00|$1.25|$1.50|$2.00
 Card monthly fee|$3.25|$3.50|$3.50|$3.50
 OTC desk|$35 + 2.50%|$40 + 2.50%|$50 + 2.60%|$60 + 2.65%`.split("\n").map((r) => r.split("|"));
+export const TIERS = ["Core", "Signature", "Gold", "Black"] as const;

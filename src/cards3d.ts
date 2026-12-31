@@ -1,6 +1,5 @@
 // Live metal cards. One studio environment, no neon. Used by the hero fan and the pinned membership sequence.
 import * as T from "three";
-export const TIERS = ["Core", "Signature", "Gold", "Black"] as const;
 const LOOK = {
   Black: { base: "#1b1d21", ink: "#c9ced6", chip: "#c8ccd2", rough: 92 },
   Signature: { base: "#0b4fa8", ink: "#eaf3ff", chip: "#d6dbe2", rough: 88 },

@@ -34,7 +34,7 @@ export default function Routes() {
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; t0 = 0; if (seen && !id) id = requestAnimationFrame(tick); }); io.observe(s);
     return () => { seen = false; cancelAnimationFrame(id); io.disconnect(); };
   }, [i, still, k]);
-  return <div className="routes" role="img" aria-label="Example payments crossing the Atlantic at night: a wire from New York to London, a transfer from Madrid to New York and a card payment in Paris"><img src="earth.webp" alt="" />
+  return <div className="routes" role="img" aria-label="Example payments crossing the Atlantic at night: a wire from New York to London, a transfer from Madrid to New York and a card payment in Paris"><img src="/earth.webp" alt="" />
     <svg ref={ref} viewBox="0 0 1600 900" aria-hidden="true"><defs><radialGradient id="hot"><stop offset="0" stopColor="#fff" /><stop offset=".25" stopColor="#bfe4ff" stopOpacity=".9" /><stop offset="1" stopColor="#4aa8ee" stopOpacity="0" /></radialGradient></defs>
       <g id="all"><path id="line" d={d} /><path id="glow" d={d} /><circle className="dot1" cx={p.from[1]} cy={p.from[2]} r="5" /><circle id="ping" cx={p.to[1]} cy={p.to[2]} r="6" opacity="0" /><g id="head" opacity="0"><circle r="26" fill="url(#hot)" /><circle r="4.500" fill="#fff" /></g>
         <Tag id="a" c={p.from} k={k} a={p.out} b={p.amt} right={flip} /><Tag id="b" c={p.to} k={k} a={p.back} b={p.amt} right={!flip} /></g></svg></div>;

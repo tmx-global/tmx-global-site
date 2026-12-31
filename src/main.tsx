@@ -1,27 +1,26 @@
 import { createRoot } from "react-dom/client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useScroll } from "./scroll";
 import { Spotlight } from "./ui/aceternity-spotlight";
 import { Spotlight as Beams } from "./ui/aceternity-spotlight-new";
 import Lenis from "lenis";
-import { Money, Near, Rise, Title } from "./parts";
+import { Money, Near, Rise, Safe, Title } from "./parts";
 import Hero from "./Live";
 import Who from "./Who";
-import { COLS, LIMITS, PRICE, ROWS } from "./data";
+import { COLS, LIMITS, PRICE, ROWS, TIERS } from "./data";
 import { AccountsPage, CardsPage, Faq, Join } from "./Pages";
 import { Desk } from "./Features";
-import Otc from "./Otc";
+import { extra, forwardOld, load, PAGES, pageOf, type Page } from "./route";
 import "./site.css";
 import { cursor } from "./cursor";
 import { Photo } from "./Film";
-import World from "./world/World";
 import { SlidingNumber } from "./ui/sliding-number";
 import { Magnetic } from "./ui/magnetic";
 import { ScrollProgress } from "./ui/scroll-progress";
 import { BorderTrail } from "./ui/border-trail";
-import { mountCards, TIERS } from "./cards3d";
 
+const World = lazy(() => import("./world/World"));
 const LIVE = "https://www.tmxglobal.io";
 
 function Cards({ mode, at }: { mode: "fan" | "reel" | "macro"; at: () => number }) {
@@ -30,14 +29,14 @@ function Cards({ mode, at }: { mode: "fan" | "reel" | "macro"; at: () => number 
   useEffect(() => {
     if (!ref.current || (still && mode === "fan")) return;
     let stop = () => {}, gone = false;
-    Promise.all(["600 40px 'Geist'", "400 40px 'Geist'"].map((f) => document.fonts.load(f))).catch(() => {}).then(() => {
+    Promise.all([import("./cards3d"), document.fonts.load("600 40px 'Geist'").catch(() => {})]).then(([{ mountCards }]) => {
       if (gone || !ref.current) return;
       try { stop = mountCards(ref.current, mode, () => live.current(), () => setReady(true)); } catch { /* No WebGL: the still picture stays. */ }
-    });
+    }).catch(() => {});
     return () => { gone = true; stop(); };
   }, [mode, still]);
   return <div ref={ref} className={mode}>
-    {mode === "fan" && <img src="./cards.webp" width={1500} height={1448} alt="" style={{ opacity: ready ? 0 : still ? 1 : 0 }} />}
+    {mode === "fan" && <img src="/cards.webp" width={1500} height={1448} alt="" style={{ opacity: ready ? 0 : still ? 1 : 0 }} />}
   </div>;
 }
 
@@ -89,6 +88,8 @@ function Fees() {
 }
 
 let lenis: Lenis | null = null;
+/** Where a section starts, clear of the menu bar. No section means the top. */
+const spot = (hash: string) => { const e = /^#[\w-]+$/.test(hash) ? document.querySelector(hash) : null; return e ? e.getBoundingClientRect().top + scrollY - 72 : 0; };
 const glide = (y: number) => (lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y }));
 const STEPS = [["Get an invitation", "TMX accounts open by referral. Use the code from the member who invited you."], ["Choose a membership", "Core, Signature, Gold or Black. Most applications are reviewed in 1 to 3 business days."], ["Fund it and spend", "Wire money to your IBAN, load your card and start using it."]];
 /** The ending: three lines that light as you scroll, beside the Black card. */
@@ -104,36 +105,48 @@ function Open() {
 const Home = () => <main id="top"><Hero />
   <Rise under="#050b14"><Reel /></Rise>
   <Rise under="#050b14" slit><Desk /></Rise>
-  <World />
+  <Safe><Suspense fallback={<section className="world" id="countries"><div className="hold" /></section>}><World /></Suspense></Safe>
   <Rise under="#050b14"><Who /></Rise>
   <Faq />
   <Rise under="#050b14"><Open /></Rise></main>;
-// This preview keeps both pages in one file, so the OTC page lives at #otc. On the real site it is /otc.
-const PAGES: Record<string, string> = { "#otc": "otc", "#why": "otc", "#process": "otc", "#accounts": "accounts", "#fiat": "accounts", "#card-range": "cards", "#fees": "fees", "#features": "accounts" }, ROOTS = ["#otc", "#accounts", "#card-range", "#fees"];
-const NAMES: Record<string, string> = { otc: "OTC desk | TMX Global", accounts: "Accounts | TMX Global", cards: "Cards | TMX Global", fees: "Fees | TMX Global", home: "TMX Global home page" };
-const where = () => PAGES[location.hash.toLowerCase()] ?? "home";
-const PRODUCTS = [["#accounts", "Accounts", "A global IBAN, eWallet and crypto wallet"], ["#card-range", "Cards", "Physical and virtual, four memberships"], ["#fiat", "Crypto to fiat", "USDT and USDC to money you can spend"], ["#otc", "OTC desk", "Large trades at one agreed price"]];
-const LINKS = [["#countries", "Countries"], ["#fees", "Fees"], ["#questions", "Questions"]];
+const PRODUCTS = [["/accounts", "Accounts", "A global IBAN, eWallet and crypto wallet"], ["/cards", "Cards", "Physical and virtual, four memberships"], ["/accounts#fiat", "Crypto to fiat", "USDT and USDC to money you can spend"], ["/otc", "OTC desk", "Large trades at one agreed price"]];
+const LINKS = [["/#countries", "Countries"], ["/fees", "Fees"], ["/#questions", "Questions"]];
 function App() {
-  const [menu, setMenu] = useState(false), [drop, setDrop] = useState(false), [page, setPage] = useState(where), first = useRef(true);
-  useEffect(() => { const f = () => setPage(where()); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
+  const [menu, setMenu] = useState(false), [drop, setDrop] = useState(false), [view, show] = useState<{ page: Page }>(() => ({ page: pageOf(location.pathname) })), { page } = view;
+  // Every page change, and Back or Forward, lands here once the page's code has arrived.
+  const open = async (to: Page) => { try { await load(to); } catch { return location.reload(); } if (pageOf(location.pathname) === to) show({ page: to }); };
+  // Remembers how far down each page was, so Back, Forward and refresh return to the same place.
+  const saving = useRef(0);
   useEffect(() => {
-    document.title = NAMES[page];
-    if (first.current) { first.current = false; return; }
-    const id = requestAnimationFrame(() => { lenis?.resize(); const e = /^#[\w-]+$/.test(location.hash) ? document.querySelector(location.hash) : null; const y = e ? e.getBoundingClientRect().top + scrollY - 72 : 0; lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); });
+    const back = () => { clearTimeout(saving.current); void open(pageOf(location.pathname)); };
+    const keep = () => { clearTimeout(saving.current); saving.current = window.setTimeout(() => history.replaceState({ y: scrollY }, ""), 200); };
+    addEventListener("popstate", back); addEventListener("scroll", keep, { passive: true });
+    return () => { clearTimeout(saving.current); removeEventListener("popstate", back); removeEventListener("scroll", keep); };
+  }, []);
+  useEffect(() => {
+    document.title = PAGES[page].title;
+    const saved = history.state?.y;
+    const id = requestAnimationFrame(() => { lenis?.resize(); const y = saved ?? spot(location.hash); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); });
     return () => cancelAnimationFrame(id);
-  }, [page]);
+  }, [view]);
   useEffect(() => { if (!menu && !drop) return; const f = (e: KeyboardEvent) => { if (e.key === "Escape") { setMenu(false); setDrop(false); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [menu, drop]);
-  // Links to another page bypass the smooth in-page scroll.
-  const go = (e: React.MouseEvent) => { const h = (e.target as Element).closest?.("a")?.getAttribute("href"); if (!h?.startsWith("#")) return; setDrop(false); const to = PAGES[h] ?? (h === "#home" || !document.querySelector(h) ? "home" : page), root = ROOTS.includes(h) || h === "#home"; if (to !== page) { e.preventDefault(); e.stopPropagation(); location.hash = h; } else if (root) { e.preventDefault(); e.stopPropagation(); lenis ? lenis.scrollTo(0) : scrollTo(0, 0); } };
+  const go = (e: React.MouseEvent) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const h = (e.target as Element).closest?.("a")?.getAttribute("href"); if (!h || !/^[#/]/.test(h)) return;
+    e.preventDefault(); setDrop(false);
+    const u = new URL(h, location.href), to = pageOf(u.pathname);
+    clearTimeout(saving.current);
+    history.replaceState({ y: scrollY }, ""); if (u.href !== location.href) history.pushState(null, "", u);
+    if (to !== page) void open(to); else glide(spot(u.hash));
+  };
   return <div onClick={go}>
-  <header className="top"><div className="w"><a className="logo" href="#home">TMX Global</a>
+  <header className="top"><div className="w"><a className="logo" href="/">TMX Global</a>
     <nav aria-label="Main"><div className="pro" onPointerLeave={(e) => e.pointerType === "mouse" && setDrop(false)}><button aria-expanded={drop} aria-controls="products" onPointerEnter={(e) => e.pointerType === "mouse" && setDrop(true)} onClick={(e) => (e.detail === 0 || !matchMedia("(hover: hover)").matches ? setDrop(!drop) : setDrop(true))}>Products<i /></button>
       <div className="mega" id="products" data-on={drop || undefined}><div>{PRODUCTS.map(([h, a, b], i) => <a key={h} href={h} className={`g${i}`}><i aria-hidden="true" /><b>{a}</b><span>{b}</span></a>)}</div></div></div>{LINKS.map(([h, a]) => <a key={h} href={h}>{a}</a>)}</nav>
-    <a className="in" href={LIVE + "/"}>Log in</a><a className="btn" href="#open">Open an account</a>
+    <a className="in" href={LIVE + "/"}>Log in</a><a className="btn" href="/#open">Open an account</a>
       <button className="menu" aria-expanded={menu} aria-controls="sheet" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu(!menu)}><i /><i /></button></div>
     {menu && <div className="sheet" id="sheet"><nav aria-label="Menu" onClick={() => setMenu(false)}>{[...PRODUCTS, ...LINKS].map(([h, a]) => <a key={h} href={h}>{a}</a>)}<a href={LIVE + "/"}>Log in</a></nav></div>}<ScrollProgress className="bar" /></header>
-  {page === "otc" ? <Otc key="otc" /> : page === "fees" ? <main key="fees"><Fees /><Join h="Open your account" /></main> : page === "accounts" ? <AccountsPage key="accounts" /> : page === "cards" ? <CardsPage key="cards" fan={<Cards mode="fan" at={() => Math.min(1, scrollY / innerHeight)} />} /> : <Home key="home" />}
+  {page === "otc" && extra.Otc ? <extra.Otc key="otc" /> : page === "fees" ? <main key="fees"><Fees /><Join h="Open your account" /></main> : page === "accounts" ? <AccountsPage key="accounts" /> : page === "cards" ? <CardsPage key="cards" fan={<Cards mode="fan" at={() => Math.min(1, scrollY / innerHeight)} />} /> : <Home key="home" />}
   <footer className="foot">
     <div className="w"><div className="cols"><div><span className="logo">TMX Global</span><address>150 E B St Lbby #1810, SMB#89874<br />Casper, WY 82601<br /><a href="mailto:info@tmxglobal.io">info@tmxglobal.io</a></address></div>
       <ul>{[...PRODUCTS, ...LINKS].map(([h, a]) => <li key={h}><a href={h}>{a}</a></li>)}</ul>
@@ -143,5 +156,7 @@ function App() {
 </div>;
 }
 cursor();
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) lenis = new Lenis({ autoRaf: true, lerp: 0.11, anchors: { offset: -72 } });
-document.fonts.load("600 40px 'Geist'").catch(() => {}).then(() => createRoot(document.getElementById("root")!).render(<App />));
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) lenis = new Lenis({ autoRaf: true, lerp: 0.11 });
+forwardOld(); history.scrollRestoration = "manual";
+const font = Promise.race([document.fonts.load("400 40px 'Geist'"), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
+Promise.all([font, load(pageOf(location.pathname))]).then(() => createRoot(document.getElementById("root")!).render(<App />));
