@@ -48,8 +48,8 @@ function Reel() {
   useEffect(() => p.on("change", () => { if (!still) setI(tier()); }), [p, still]);
   const jump = (n: number) => { if (still) return setI(n); const e = ref.current!, y = e.getBoundingClientRect().top + scrollY + ((e.offsetHeight - innerHeight) * n) / 3; lenis ? lenis.scrollTo(y, { duration: 1.2 }) : scrollTo({ top: y }); };
   return <section className="dark pin rel" data-light="70,52,.8|50,26,.8" id="cards" ref={ref}><div className="hold">
-    <div className="w"><div><h2>Same limits on every card. You choose the finish.</h2>
-      <p className="lead">Every membership includes a virtual card and a physical card. Black members carry metal.</p>
+    <div className="w"><div><h2>Multiple banking packages with card issuing.</h2>
+      <p className="lead"><b className="swap1">Swap and spend globally.</b> Every package includes a virtual card and a physical card. Black is metal.</p>
       <div className="sum"><Money cents={LOAD1K[i]} /></div><p>To load $1,000 with {TIERS[i]}</p>
       <div className="tiers">{TIERS.map((t, n) => <button key={t} aria-pressed={n === i} onClick={() => jump(n)}><span>{t}</span><i /><span>{PRICE[t]} once</span></button>)}</div></div>
       <div className="cv"><Near className="fill"><Cards mode="reel" at={() => (still ? i : tier())} /></Near></div></div>

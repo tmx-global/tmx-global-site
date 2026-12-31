@@ -156,3 +156,8 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Terrain on the country map
+Elevation: Terrain Tiles on AWS (Mapzen), built from open data including SRTM, GMTED2010 and ETOPO1, courtesy of the U.S. Geological Survey and NOAA, ArcticDEM (Polar Geospatial Center), and other national open data sources listed at https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Lakes and rivers: Natural Earth, public domain, naturalearthdata.com

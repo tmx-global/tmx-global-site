@@ -52,7 +52,7 @@ export default function World() {
   useEffect(() => {
     const c = cv.current!, g = c.getContext("2d")!;
     let id = 0, on = false, w = 0, h = 0, d = 1, k = still ? 0 : 1, lon = still ? 0 : -20, lat = still ? 0 : 20, zoom = 1, cx = 0, cy = 0, last = 0, key = "", mx = -1, my = -1, was = "", hit: Hit | null = null;
-    const size = () => { d = Math.min(2, devicePixelRatio || 1); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; key = ""; };
+    const size = () => { d = Math.min(2, devicePixelRatio || 1); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; key = view = ""; for (const o of [base, top]) { o.e.width = c.width; o.e.height = c.height; } };
     // The country under the mouse. Places too small to draw are matched by their centre point.
     const look = (proj: any): Hit | null => {
       const at = proj.invert([mx, my]); if (!at || !isFinite(at[0]) || !isFinite(at[1])) return null;
@@ -60,8 +60,12 @@ export default function World() {
       for (const t of TINY) { const a = proj(t.p); if (a && Math.hypot(a[0] - mx, a[1] - my) < 6 && Math.cos(((t.p[0] - at[0]) * Math.PI) / 180) > 0.5) return { n: t.n, c: t, f: SHAPES.find((f: any) => own(f) === t) }; }
       const f = SHAPES.find((f: any) => geoContains(f, at)); return f ? { n: own(f)?.n ?? f.properties.name, c: own(f), f } : null;
     };
-    let vx = 0, vy = 0, tx3 = 0, ty3 = 0, lift = 0, held: Hit | null = null;
-    // offsetX and offsetY stay true while the map is tilted in 3D.
+    // Real mountains, valleys, rivers and lakes, drawn as light and shade. The picture runs from 84 north to 58 south.
+    const relief = new Image(); relief.onload = () => { key = view = ""; }; relief.src = innerWidth * Math.min(2, devicePixelRatio || 1) > 1500 ? "/terrain.webp" : "/terrain-s.webp";
+    // While the map lies still, its base and its terrain are drawn once and reused.
+    const sheet = () => { const e = document.createElement("canvas"); return { e, x: e.getContext("2d")! }; }, base = sheet(), top = sheet();
+    let view = "", ready = false, shapes: Path2D[] = [], big: Path2D[] = [], isles: Path2D[] = [];
+    let vx = 0, vy = 0, lift = 0, held: Hit | null = null;
     const move = (e: PointerEvent) => { if (e.pointerType === "touch") return; mx = e.offsetX; my = e.offsetY; const b = c.parentElement!.getBoundingClientRect(); vx = e.clientX - b.left; vy = e.clientY - b.top; }, leave = () => { mx = my = -1; };
     // Tap or click picks the country under it, open water clears the choice.
     const click = (e: MouseEvent) => { const a = mx, z = my; mx = e.offsetX; my = e.offsetY; const t = projNow && look(projNow); mx = a; my = z; if (t?.c) choose(t.c); else if (!t) { setPick(null); setQ(""); } };
@@ -88,10 +92,7 @@ export default function World() {
       if (still && now2 === key && !moved) return; key = now2;
       const proj = unroll(k).scale(R).translate([w * 0.5 + cx, h * (slim ? 0.67 : 0.47) + cy + (1 - k) * (R / zoom) * 0.12]).rotate([-lon, -lat]).precision(0.7); projNow = proj;
       const path = geoPath(proj, g);
-      // Flat, the map becomes a raised model on a table: it leans back, follows the mouse and sways a little.
-      const px = mx < 0 ? 0 : vx / w - 0.5, py = mx < 0 ? 0 : vy / h - 0.5; tx3 += (px - tx3) * e * 0.6; ty3 += (py - ty3) * e * 0.6;
-      const lean = flat * (slim ? 20 : s ? 24 : 33), sway = still ? 0 : Math.sin(now / 3800) * 1.5 * flat; c.style.transform = flat < 0.002 ? "" : `perspective(${slim ? 1100 : 1500}px) rotateX(${(lean - ty3 * 7 * flat).toFixed(2)}deg) rotateY(${(tx3 * 9 * flat + sway).toFixed(2)}deg) scale(${(1 + flat * (slim ? 0.06 : 0.1)).toFixed(3)})`;
-      const deep = (slim ? 8 : 13) * flat * Math.min(1.6, zoom);
+      const deep = (slim ? 6 : 9) * flat * Math.min(1.6, zoom);
       if (moved) {
         const next = mx < 0 ? null : look(proj);
         if (next?.n !== hit?.n) { hit = next; setOver(next); c.style.cursor = next?.c ? "pointer" : ""; }
@@ -103,15 +104,25 @@ export default function World() {
         const sea = g.createRadialGradient(x0 - R * 0.4, y0 - R * 0.5, R * 0.1, x0, y0, R * 1.5); sea.addColorStop(0, "#0e4070"); sea.addColorStop(1, "#050e1b"); g.beginPath(); path({ type: "Sphere" } as any); g.fillStyle = sea; g.fill(); g.globalAlpha = 1; }
       g.beginPath(); path(GRID); g.strokeStyle = "#6bbcff1c"; g.lineWidth = 0.7; g.stroke();
       
-      const cut = (o: any) => { const t = new Path2D(); geoPath(proj, t as any)(o); return t; }, land: [Path2D, string, string, string][] = [[cut(GY), s ? "#143b5e" : "#2a80c8", "#0c3157", "#07172a"], [cut(GN), s ? "#16273a" : "#2c425b", "#111e2e", "#07172a"], [cut(GR), "#15263a", "#0d1826", "#07172a"]];
+      const cut = (o: any) => { const t = new Path2D(); geoPath(proj, t as any)(o); return t; }, steady = now2 === view;
+      if (!steady) { view = now2; ready = false; shapes = [GY, GN, GR].map(cut); big = deep > 0.5 ? BIG.map(cut) : []; isles = deep > 0.5 ? ISLES.map(cut) : []; }
+      const land: [Path2D, string, string, string][] = [[shapes[0], s ? "#143b5e" : "#2a80c8", "#0c3157", "#07172a"], [shapes[1], s ? "#16273a" : "#2c425b", "#111e2e", "#07172a"], [shapes[2], "#15263a", "#0d1826", "#07172a"]];
       const at = (y: number, f: () => void) => { g.save(); g.translate(0, y); f(); g.restore(); };
-      if (deep > 0.5) { const big = BIG.map(cut), isles = ISLES.map(cut); g.fillStyle = "#02070e"; for (const [y, a] of [[deep + 22, 0.22], [deep + 13, 0.3], [deep + 6, 0.4]]) { g.globalAlpha = a * flat; at(y, () => big.forEach((b) => g.fill(b))); } g.globalAlpha = 1; for (let y = deep; y > 0; y -= 1.5) at(y, () => land.forEach((l, i) => { g.fillStyle = l[2]; g.fill(big[i]); if (y <= 2.5) g.fill(isles[i]); })); }
+      const under = (g: CanvasRenderingContext2D) => { const at = (y: number, f: () => void) => { g.save(); g.translate(0, y); f(); g.restore(); }; g.fillStyle = "#02070e"; for (const [y, a] of [[deep + 22, 0.22], [deep + 13, 0.3], [deep + 6, 0.4]]) { g.globalAlpha = a * flat; at(y, () => big.forEach((b) => g.fill(b))); } g.globalAlpha = 1; for (let y = deep; y > 0; y -= 1.5) at(y, () => land.forEach((l, i) => { g.fillStyle = l[2]; g.fill(big[i]); if (y <= 2.5) g.fill(isles[i]); })); };
+      // The land rises as the globe finishes unrolling. By then the map is a plain grid of degrees, so the picture fits it exactly.
+      const rise = relief.complete && relief.naturalWidth ? clamp(1 - k / 0.05) * clamp(1 - Math.abs(lat) / 2) : 0, deg = (R * Math.PI) / 180, [ox, oy] = [w * 0.5 + cx, h * (slim ? 0.67 : 0.47) + cy + (1 - k) * (R / zoom) * 0.12];
+      const terrain = (g: CanvasRenderingContext2D, shape: Path2D, a: number, y = 0) => { if (rise < 0.01) return; g.save(); g.translate(0, y); g.clip(shape); g.globalAlpha = rise * a; for (const t of [-360, 0, 360]) { const x = ox + (t - 180 - lon) * deg; if (x < w && x + 360 * deg > 0) g.drawImage(relief, x, oy - (84 - lat) * deg, 360 * deg, 142 * deg); } g.restore(); };
+      const hills = (g: CanvasRenderingContext2D) => { terrain(g, shapes[0], s ? 0.55 : 1); terrain(g, shapes[1], 0.6); terrain(g, shapes[2], 0.6); };
+      if (steady && !ready && deep > 0.5) { for (const [o, f] of [[base, under], [top, hills]] as const) { o.x.setTransform(1, 0, 0, 1, 0, 0); o.x.clearRect(0, 0, c.width, c.height); o.x.setTransform(d, 0, 0, d, 0, 0); f(o.x); } ready = true; }
+      if (deep > 0.5) { if (ready) g.drawImage(base.e, 0, 0, w, h); else under(g); }
       // Light travels slowly across the supported countries.
       const sweep = still ? 0.55 : ((now / 11000) % 1.5) - 0.25, shine = g.createLinearGradient(w * (sweep - 0.3), 0, w * (sweep + 0.3), h * 0.35); shine.addColorStop(0, "#2272b8"); shine.addColorStop(0.5, k < 0.35 ? "#6fc0f8" : "#3b93dc"); shine.addColorStop(1, "#2272b8");
-      land.forEach((l, i) => { g.fillStyle = !i && !s ? shine : l[1]; g.fill(l[0]); g.strokeStyle = l[3]; g.lineWidth = 0.7; g.stroke(l[0]); });
+      land.forEach((l, i) => { g.fillStyle = !i && !s ? shine : l[1]; g.fill(l[0]); });
+      if (ready) g.drawImage(top.e, 0, 0, w, h); else hills(g);
+      land.forEach((l) => { g.strokeStyle = l[3]; g.lineWidth = 0.7; g.stroke(l[0]); });
       if (flat > 0.1) at(-0.8, () => { g.globalAlpha = 0.28 * flat * (s ? 0.4 : 1); g.strokeStyle = "#bfe3ff"; g.lineWidth = 0.6; g.stroke(land[0][0]); g.globalAlpha = 1; });
       // The country under the mouse, or the chosen one, rises out of the map.
-      const raise = (f: any, top: string, wall: string, by: number) => { const t = cut(f); for (let y = 0; y < by; y += 1.5) at(-y, () => { g.fillStyle = wall; g.fill(t); }); at(-by, () => { g.fillStyle = top; g.fill(t); g.strokeStyle = "#e6f4ff"; g.lineWidth = 0.9; g.stroke(t); }); };
+      const raise = (f: any, top: string, wall: string, by: number) => { const t = cut(f); for (let y = 0; y < by; y += 1.5) at(-y, () => { g.fillStyle = wall; g.fill(t); }); at(-by, () => { g.fillStyle = top; g.fill(t); }); terrain(g, t, 0.9, -by); at(-by, () => { g.strokeStyle = "#e6f4ff"; g.lineWidth = 0.9; g.stroke(t); }); };
       if (hit) held = hit; lift += ((hit ? 1 : 0) - lift) * (still ? 1 : 1 - Math.exp(-dt * 11)); if (!hit && lift < 0.02) held = null;
       if (!s) { g.lineCap = "round"; ROUTES.forEach((r, i) => {
         if (flat > 0.1) { g.beginPath(); let b4: number[] | null = null; for (const q of r) { const a = proj(q); if (!a) { b4 = null; continue; } if (b4 && Math.abs(a[0] - b4[0]) < R) g.lineTo(a[0], a[1]); else g.moveTo(a[0], a[1]); b4 = a; } g.strokeStyle = `rgba(2,10,20,${0.2 * flat})`; g.lineWidth = 2; g.stroke(); }
