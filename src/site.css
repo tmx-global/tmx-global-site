@@ -489,12 +489,11 @@ input[type=range]{appearance:none;background:none;cursor:grab}input[type=range]:
 /* The home headline: brushed silver letters, one passing band of light, and a glow under the mouse */
 
 @property --go{syntax:"<number>";inherits:true;initial-value:0}
-h1.focus{position:relative;--mx:-900px;--my:-900px;--w:1000px;animation:pass 6.5s 2.1s cubic-bezier(.45,.05,.4,1) infinite}h1.focus[data-away]{animation-play-state:paused}
+h1.focus{position:relative;--mx:-900px;--my:-900px;--w:1000px}h1.focus[data-on]{animation:pass 6.5s .35s cubic-bezier(.45,.05,.4,1) infinite}h1.focus[data-on][data-away]{animation-play-state:paused}
 .focus span{--b:calc(-240px + (var(--w) + 560px)*var(--go) - var(--l,0px) - var(--t,0px)*.18);display:inline-block;color:transparent;padding:.06em .07em .16em;margin:-.06em -.07em -.16em;background:radial-gradient(circle 230px at calc(var(--mx) - var(--l,0px)) calc(var(--my) - var(--t,0px)),#fff,#4aa8ee 45%,#4aa8ee00),linear-gradient(100deg,#dbe5ef calc(var(--b) - 210px),#2f95e8 calc(var(--b) - 95px),#fff calc(var(--b) - 25px),#fff calc(var(--b) + 25px),#2f95e8 calc(var(--b) + 95px),#dbe5ef calc(var(--b) + 210px));-webkit-background-clip:text;background-clip:text;opacity:0}
-.focus[data-on] span{animation:focus 1.35s cubic-bezier(.2,.7,.2,1) both}
-@keyframes focus{from{opacity:0;filter:blur(18px);transform:translateY(.16em) scale(1.05)}to{opacity:1;filter:none;transform:none}}
+.focus[data-on] span{opacity:1}
 @keyframes pass{0%{--go:0}45%,100%{--go:1}}
-@media(prefers-reduced-motion:reduce){h1.focus{animation:none}.focus span,.focus[data-on] span{opacity:1;animation:none}}
+@media(prefers-reduced-motion:reduce){h1.focus,h1.focus[data-on]{animation:none}.focus span{opacity:1}}
 
 /* Crypto opening: a metal coin hangs in one fine line of light above the converter */
 .cryh .w{align-items:center;padding-block:28px 40px}.cryh .w>div:first-child{padding-bottom:0}.cryh{background:radial-gradient(38% 58% at 74% 28%,#0f4c82b3,transparent 72%)}
