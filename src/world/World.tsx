@@ -3,19 +3,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useScroll } from "../scroll";
-import { geoContains, geoGraticule10, geoInterpolate, geoPath, geoProjectionMutator } from "d3-geo";
+import { geoArea, geoContains, geoGraticule10, geoInterpolate, geoPath, geoProjectionMutator } from "d3-geo";
 import { feature } from "topojson-client";
 import topo from "world-atlas/countries-110m.json";
 import raw from "./data.json";
 
 type C = { n: string; a: string; c: string; id: string; p: number[]; s: number; x?: number };
 const LIST = raw as C[];
-const SHAPES = (feature(topo as any, (topo as any).objects.countries) as any).features.filter((f: any) => f.id !== "010");
+const SHAPES = (feature(topo as any, (topo as any).objects.countries) as any).features.filter((f: any) => f.id !== "010" && f.id !== "260"); // no Antarctica, no uninhabited French southern islands
 const BY = new Map(LIST.filter((c) => c.id).map((c) => [c.id, c]));
 const own = (f: any) => BY.get(f.id) ?? BY.get(f.properties.name);
 const YES = SHAPES.filter((f: any) => own(f) && !own(f)!.x), NO = SHAPES.filter((f: any) => own(f)?.x), REST = SHAPES.filter((f: any) => !own(f));
 const group = (features: any[]) => ({ type: "FeatureCollection", features }) as any;
 const GY = group(YES), GN = group(NO), GR = group(REST), GRID = geoGraticule10();
+// Small islands get a thin edge. The full depth of the raised map is taller than they are, and turned them into dark smudges.
+const SMALL = 80000 / 6371 ** 2, parts = (fs: any[], small: boolean) => ({ type: "MultiPolygon", coordinates: fs.flatMap((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates)).filter((c: any) => geoArea({ type: "Polygon", coordinates: c } as any) < SMALL === small) }) as any;
+const BIG = [YES, NO, REST].map((x) => parts(x, false)), ISLES = [YES, NO, REST].map((x) => parts(x, true));
 const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const KEYS = LIST.map((c) => ({ c, n: plain(c.n), a: plain(c.a).split("|") }));
 const find = (q: string) => {
@@ -102,7 +105,7 @@ export default function World() {
       
       const cut = (o: any) => { const t = new Path2D(); geoPath(proj, t as any)(o); return t; }, land: [Path2D, string, string, string][] = [[cut(GY), s ? "#143b5e" : "#2a80c8", "#0c3157", "#07172a"], [cut(GN), s ? "#16273a" : "#2c425b", "#111e2e", "#07172a"], [cut(GR), "#15263a", "#0d1826", "#07172a"]];
       const at = (y: number, f: () => void) => { g.save(); g.translate(0, y); f(); g.restore(); };
-      if (deep > 0.5) { g.fillStyle = "#02070e"; for (const [y, a] of [[deep + 22, 0.22], [deep + 13, 0.3], [deep + 6, 0.4]]) { g.globalAlpha = a * flat; at(y, () => land.forEach((l) => g.fill(l[0]))); } g.globalAlpha = 1; for (let y = deep; y > 0; y -= 1.5) at(y, () => land.forEach((l) => { g.fillStyle = l[2]; g.fill(l[0]); })); }
+      if (deep > 0.5) { const big = BIG.map(cut), isles = ISLES.map(cut); g.fillStyle = "#02070e"; for (const [y, a] of [[deep + 22, 0.22], [deep + 13, 0.3], [deep + 6, 0.4]]) { g.globalAlpha = a * flat; at(y, () => big.forEach((b) => g.fill(b))); } g.globalAlpha = 1; for (let y = deep; y > 0; y -= 1.5) at(y, () => land.forEach((l, i) => { g.fillStyle = l[2]; g.fill(big[i]); if (y <= 2.5) g.fill(isles[i]); })); }
       // Light travels slowly across the supported countries.
       const sweep = still ? 0.55 : ((now / 11000) % 1.5) - 0.25, shine = g.createLinearGradient(w * (sweep - 0.3), 0, w * (sweep + 0.3), h * 0.35); shine.addColorStop(0, "#2272b8"); shine.addColorStop(0.5, k < 0.35 ? "#6fc0f8" : "#3b93dc"); shine.addColorStop(1, "#2272b8");
       land.forEach((l, i) => { g.fillStyle = !i && !s ? shine : l[1]; g.fill(l[0]); g.strokeStyle = l[3]; g.lineWidth = 0.7; g.stroke(l[0]); });
@@ -111,12 +114,13 @@ export default function World() {
       const raise = (f: any, top: string, wall: string, by: number) => { const t = cut(f); for (let y = 0; y < by; y += 1.5) at(-y, () => { g.fillStyle = wall; g.fill(t); }); at(-by, () => { g.fillStyle = top; g.fill(t); g.strokeStyle = "#e6f4ff"; g.lineWidth = 0.9; g.stroke(t); }); };
       if (hit) held = hit; lift += ((hit ? 1 : 0) - lift) * (still ? 1 : 1 - Math.exp(-dt * 11)); if (!hit && lift < 0.02) held = null;
       if (!s) { g.lineCap = "round"; ROUTES.forEach((r, i) => {
+        if (flat > 0.1) { g.beginPath(); let b4: number[] | null = null; for (const q of r) { const a = proj(q); if (!a) { b4 = null; continue; } if (b4 && Math.abs(a[0] - b4[0]) < R) g.lineTo(a[0], a[1]); else g.moveTo(a[0], a[1]); b4 = a; } g.strokeStyle = `rgba(2,10,20,${0.2 * flat})`; g.lineWidth = 2; g.stroke(); }
         const head = still ? 48 : ((now / 3600 + i * 0.37) % 1.35) * 48; let prev: number[] | null = null;
         for (let j = 0; j <= 48; j++) {
           const q = r[j], cosd = Math.sin((q[1] * Math.PI) / 180) * Math.sin((lat * Math.PI) / 180) + Math.cos((q[1] * Math.PI) / 180) * Math.cos((lat * Math.PI) / 180) * Math.cos(((q[0] - lon) * Math.PI) / 180);
           const a = k > 0.35 && cosd < 0.04 ? null : proj(q); if (!a) { prev = null; continue; }
           const pt = [a[0], a[1] - Math.sin((j / 48) * Math.PI) * R * (0.09 + 0.1 * flat)];
-          if (prev && Math.abs(pt[0] - prev[0]) < R) { const d2 = head - j, hot = d2 >= 0 && d2 < 13 ? 1 - d2 / 13 : 0; if (flat > 0.1) { const b4 = proj(r[j - 1]); if (b4) { g.beginPath(); g.moveTo(b4[0], b4[1]); g.lineTo(a[0], a[1]); g.strokeStyle = `rgba(2,10,20,${0.3 * flat})`; g.lineWidth = 2.4; g.stroke(); } } g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(pt[0], pt[1]); g.strokeStyle = hot ? `rgba(255,255,255,${0.25 + hot * 0.75})` : "rgba(190,226,255,.24)"; g.lineWidth = hot ? 1.2 + hot * 1.6 : 1; g.stroke(); }
+          if (prev && Math.abs(pt[0] - prev[0]) < R) { const d2 = head - j, hot = d2 >= 0 && d2 < 13 ? 1 - d2 / 13 : 0; g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(pt[0], pt[1]); g.strokeStyle = hot ? `rgba(255,255,255,${0.25 + hot * 0.75})` : "rgba(190,226,255,.24)"; g.lineWidth = hot ? 1.2 + hot * 1.6 : 1; g.stroke(); }
           if (j === 0 || j === 48) { if (flat > 0.1) { const tall = (20 + (still ? 0 : Math.sin(now / 900 + i * 1.7 + j) * 8)) * flat, beam = g.createLinearGradient(0, a[1] - tall, 0, a[1]); beam.addColorStop(0, "#ffe3bd00"); beam.addColorStop(1, "#ffe3bd"); g.fillStyle = beam; g.fillRect(a[0] - 0.9, a[1] - tall, 1.8, tall); } g.beginPath(); g.arc(a[0], a[1], 5.5, 0, 7); g.fillStyle = "#ffc98540"; g.fill(); g.beginPath(); g.arc(a[0], a[1], 2.2, 0, 7); g.fillStyle = "#ffe3bd"; g.fill(); }
           prev = pt;
         }
