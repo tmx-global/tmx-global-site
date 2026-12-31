@@ -118,7 +118,7 @@ function App() {
   // Remembers how far down each page was, so Back, Forward and refresh return to the same place.
   const saving = useRef(0);
   useEffect(() => {
-    const back = () => { clearTimeout(saving.current); void open(pageOf(location.pathname)); };
+    const back = () => { clearTimeout(saving.current); forwardOld(); void open(pageOf(location.pathname)); };
     const keep = () => { clearTimeout(saving.current); saving.current = window.setTimeout(() => history.replaceState({ y: scrollY }, ""), 200); };
     addEventListener("popstate", back); addEventListener("scroll", keep, { passive: true });
     return () => { clearTimeout(saving.current); removeEventListener("popstate", back); removeEventListener("scroll", keep); };
