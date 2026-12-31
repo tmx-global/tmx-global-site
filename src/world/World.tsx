@@ -74,14 +74,14 @@ export default function World() {
       zoom += (want - zoom) * e;
       
       // The globe nearly fills the height. On phones the flat map stays tall and drifts sideways instead of shrinking.
-      const slim = w < 820, flatR = slim ? (h * 0.24) / 1.38 : Math.min((h * 0.47) / 1.38, (w * 0.5) / 3.14), ballR = slim ? Math.min(h * 0.29, w * 0.47) : Math.min(h * 0.455, w * 0.36), mix = clamp(k * 1.15);
+      const slim = w < 820, flatR = slim ? (h * 0.29) / 1.38 : Math.min((h * 0.47) / 1.38, (w * 0.5) / 3.14), ballR = slim ? Math.min(h * 0.29, w * 0.47) : Math.min(h * 0.455, w * 0.36), mix = clamp(k * 1.15);
       const R = (flatR + (ballR - flatR) * mix) * zoom;
       const tx = s ? -s.p[0] * (Math.PI / 180) * R * flat : 0, ty = s ? s.p[1] * (Math.PI / 180) * R * flat : 0;
       cx += (tx - cx) * e; cy += (ty - cy) * e;
       const now2 = [k, lon, lat, zoom, cx, cy].map((x) => x.toFixed(3)).join() + s?.n;
       const spot = now2 + mx + "," + my, moved = spot !== was; was = spot;
       if (still && now2 === key && !moved) return; key = now2;
-      const proj = unroll(k).scale(R).translate([w * (slim ? 0.5 : 0.5 + 0.13 * mix) + cx, h * (slim ? 0.7 : 0.53) + cy + (1 - k) * (R / zoom) * 0.12]).rotate([-lon, -lat]).precision(0.7); projNow = proj;
+      const proj = unroll(k).scale(R).translate([w * (slim ? 0.5 : 0.5 + 0.13 * mix) + cx, h * (slim ? 0.67 : 0.53) + cy + (1 - k) * (R / zoom) * 0.12]).rotate([-lon, -lat]).precision(0.7); projNow = proj;
       const path = geoPath(proj, g);
       if (moved) {
         const next = mx < 0 ? null : look(proj);
@@ -90,7 +90,7 @@ export default function World() {
       }
       const fill = (o: any, f: string) => { g.beginPath(); path(o); g.fillStyle = f; g.fill(); g.strokeStyle = "#07172a"; g.lineWidth = 0.7; g.stroke(); };
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-      if (k > 0.02) { g.globalAlpha = clamp(k * 1.6); const x0 = w * (slim ? 0.5 : 0.5 + 0.13 * mix) + cx, y0 = h * (slim ? 0.7 : 0.53) + cy;
+      if (k > 0.02) { g.globalAlpha = clamp(k * 1.6); const x0 = w * (slim ? 0.5 : 0.5 + 0.13 * mix) + cx, y0 = h * (slim ? 0.67 : 0.53) + cy;
         if (k > 0.5) { const halo = g.createRadialGradient(x0, y0, R * 0.92, x0, y0, R * 1.32); halo.addColorStop(0, "#4aa8ee40"); halo.addColorStop(1, "#4aa8ee00"); g.globalAlpha = clamp((k - 0.5) * 2); g.fillStyle = halo; g.fillRect(0, 0, w, h); g.globalAlpha = clamp(k * 1.6); }
         const sea = g.createRadialGradient(x0 - R * 0.4, y0 - R * 0.5, R * 0.1, x0, y0, R * 1.5); sea.addColorStop(0, "#0e4070"); sea.addColorStop(1, "#050e1b"); g.beginPath(); path({ type: "Sphere" } as any); g.fillStyle = sea; g.fill(); g.globalAlpha = 1; }
       g.beginPath(); path(GRID); g.strokeStyle = "#6bbcff1c"; g.lineWidth = 0.7; g.stroke();

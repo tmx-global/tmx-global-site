@@ -6,6 +6,7 @@ import { Magnetic } from "./ui/magnetic";
 import { SlidingNumber } from "./ui/sliding-number";
 import Flow from "./Flow";
 import { Film } from "./Film";
+import { phone } from "./kit";
 import { Near, Title } from "./parts";
 
 const MAIL = "mailto:info@tmxglobal.io?subject=OTC%20desk";
@@ -25,7 +26,7 @@ function Hero() {
   const ref = useRef<HTMLElement>(null), still = useReducedMotion(), { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const out = useTransform(p, (v) => (still ? 1 : 1 - Math.min(1, Math.max(0, (v - 0.08) / 0.07)))), up = useTransform(out, (v) => (1 - v) * -40), vis = useTransform(out, (v) => (v < 0.05 ? "hidden" : "visible"));
   return <section className="dark deal rel" data-light="50,70,.95" ref={ref}><div className="hold">
-    <Near className="fill"><Flow lift={-0.19} at={() => Math.min(1, Math.max(0, (p.get() - 0.1) / 0.72))} /></Near>
+    <Near className="fill"><Flow lift={phone ? 0.08 : -0.19} at={() => Math.min(1, Math.max(0, (p.get() - 0.1) / 0.72))} /></Near>
     <motion.div className="first" style={{ opacity: out, y: up, visibility: vis }}><h1>Large trades, made directly with the desk</h1>
       <p className="lead">The TMX OTC desk moves size between currency and digital assets, privately and one to one. It comes with your TMX Global membership.</p><div className="act"><Go to="/#open">Open an account</Go><a className="txt" href="#how">See how it works</a></div></motion.div>
     <div className="beats">{BEATS.map((_, i) => <Beat key={i} p={p} i={i} still={still} />)}</div>
