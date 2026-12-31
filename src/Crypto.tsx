@@ -8,7 +8,7 @@ import { calm, clamp, ease, useFrame, usePointer } from "./kit";
 import { Near, Title, usd } from "./parts";
 import { SlidingNumber } from "./ui/sliding-number";
 type Wall = ReturnType<typeof import("./wall3d").mountWall>;
-const SPEND = [["Hotel", "Hotel suite", 840000], ["Flight", "First class flight", 1420000], ["Dinner", "Dinner for the table", 185000], ["Cash", "Cash from an ATM", 300000]] as const;
+const SPEND = [["Hotel", "Hotel suite", 840000], ["Flight", "First class flight", 1420000], ["Dinner", "Dinner for the table", 185000], ["Cash", "Cash from an ATM", 250000]] as const;
 let left = 5000000; // on the card; cash stays under the published $3,750 a day
 /** name on the bar, the big amount, what is happening, and one line under it */
 const ACTS: [string, string, string, string][] = [
