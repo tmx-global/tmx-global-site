@@ -91,7 +91,7 @@ export default function World() {
       const now2 = [k, lon, lat, zoom, cx, cy].map((x) => x.toFixed(3)).join() + s?.n;
       const spot = now2 + mx + "," + my, moved = spot !== was; was = spot;
       if (still && now2 === key && !moved) return; key = now2;
-      const proj = unroll(k).scale(R).translate([w * 0.5 + cx, h * (slim ? 0.67 : 0.47) + cy + (1 - k) * (R / zoom) * 0.12]).rotate([-lon, -lat]).precision(0.7); projNow = proj;
+      const proj = unroll(k).scale(R).translate([w * 0.5 + cx, h * (slim ? 0.43 : 0.47) + cy + (1 - k) * (R / zoom) * 0.12]).rotate([-lon, -lat]).precision(0.7); projNow = proj;
       const path = geoPath(proj, g);
       const deep = (slim ? 6 : 9) * flat * Math.min(1.6, zoom);
       if (moved) {
@@ -100,7 +100,7 @@ export default function World() {
         if (hit && tip.current) tip.current.style.transform = `translate(${clamp(vx, 110, w - 110)}px,${vy - 22}px) translate(-50%,-100%)`;
       }
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-      if (k > 0.02) { g.globalAlpha = clamp(k * 1.6); const x0 = w * 0.5 + cx, y0 = h * (slim ? 0.67 : 0.47) + cy;
+      if (k > 0.02) { g.globalAlpha = clamp(k * 1.6); const x0 = w * 0.5 + cx, y0 = h * (slim ? 0.43 : 0.47) + cy;
         if (k > 0.5) { const halo = g.createRadialGradient(x0, y0, R * 0.92, x0, y0, R * 1.32); halo.addColorStop(0, "#4aa8ee40"); halo.addColorStop(1, "#4aa8ee00"); g.globalAlpha = clamp((k - 0.5) * 2); g.fillStyle = halo; g.fillRect(0, 0, w, h); g.globalAlpha = clamp(k * 1.6); }
         const sea = g.createRadialGradient(x0 - R * 0.4, y0 - R * 0.5, R * 0.1, x0, y0, R * 1.5); sea.addColorStop(0, "#0e4070"); sea.addColorStop(1, "#050e1b"); g.beginPath(); path({ type: "Sphere" } as any); g.fillStyle = sea; g.fill(); g.globalAlpha = 1; }
       g.beginPath(); path(GRID); g.strokeStyle = "#6bbcff1c"; g.lineWidth = 0.7; g.stroke();
@@ -112,7 +112,7 @@ export default function World() {
       const under = (g: CanvasRenderingContext2D) => { const at = (y: number, f: () => void) => { g.save(); g.translate(0, y); f(); g.restore(); }; g.fillStyle = "#02070e"; for (const [y, a] of [[deep + 22, 0.22], [deep + 13, 0.3], [deep + 6, 0.4]]) { g.globalAlpha = a * flat; at(y, () => big.forEach((b) => g.fill(b))); } g.globalAlpha = 1; for (let y = deep; y > 0; y -= 1.5) at(y, () => land.forEach((l, i) => { g.fillStyle = l[2]; g.fill(big[i]); if (y <= 2.5) g.fill(isles[i]); })); };
       // While the globe turns, the terrain is drawn at normal rather than double sharpness, which nobody can see in motion. If frames run slow it goes lighter still.
       if (k > 0.02) pace += (dt * 1000 - pace) * 0.08; if (pace > 27) light = 0.5;
-      const m = k > 0.02 ? Math.min(d, 1) * light : d, rise = relief.draw(Math.round(w * m), Math.round(h * m), (w * 0.5 + cx) * m, (h * (slim ? 0.67 : 0.47) + cy + (1 - k) * (R / zoom) * 0.12) * m, R * m, k, lon, lat);
+      const m = k > 0.02 ? Math.min(d, 1) * light : d, rise = relief.draw(Math.round(w * m), Math.round(h * m), (w * 0.5 + cx) * m, (h * (slim ? 0.43 : 0.47) + cy + (1 - k) * (R / zoom) * 0.12) * m, R * m, k, lon, lat);
       const terrain = (g: CanvasRenderingContext2D, shape: Path2D, a: number, y = 0) => { if (!rise) return; g.save(); g.translate(0, y); g.clip(shape); g.globalAlpha = a; g.drawImage(relief.e, 0, 0, w, h); g.restore(); };
       const hills = (g: CanvasRenderingContext2D) => { if (deep <= 0.5 && !s) { const all = new Path2D(); shapes.forEach((x) => all.addPath(x)); terrain(g, all, 0.9); return; } terrain(g, shapes[0], s ? 0.65 : 1); terrain(g, shapes[1], 0.7); terrain(g, shapes[2], 0.7); };
       if (steady && !ready && deep > 0.5) { for (const [o, f] of [[base, under], [top, hills]] as const) { o.x.setTransform(1, 0, 0, 1, 0, 0); o.x.clearRect(0, 0, c.width, c.height); o.x.setTransform(d, 0, 0, d, 0, 0); f(o.x); } ready = true; }
