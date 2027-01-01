@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion, useTransform, type MotionVal
 import { useScroll } from "./scroll";
 import { Magnetic } from "./ui/magnetic";
 import { SlidingNumber } from "./ui/sliding-number";
-import Currencies from "./Currencies";
 import Flow from "./Flow";
 import { Film } from "./Film";
 import { phone } from "./kit";
@@ -55,7 +54,7 @@ const FLOW: [string, string, string[]][] = [
   ["Verify once", "You verify your identity when you open your TMX account. The desk comes with it.", ["Included with every membership", "No separate desk onboarding"]],
   ["Wire your funds", "Send the amount you want to trade by bank wire.", ["Trades start at $5,000", "$100,000 or more per trade preferred"]],
   ["Agree one price", "The desk quotes the whole trade, and you approve it.", ["One price for the full amount", "Your order stays out of public order books"]],
-  ["It's traded", "The desk makes the trade and settles it directly with you.", ["Between currency and digital assets", "No broker in the middle"]],
+  ["It's traded", "The desk makes the trade and settles it directly with you.", ["Between dollars and USDT or USDC", "No broker in the middle"]],
 ];
 const FILMS = ["scan", "vault", "key", "link"];
 /** Scroll drives a pinned scene: it reports which of `n` parts is on, and can jump to one. */
@@ -87,7 +86,7 @@ function Rates() {
 
 export default function Otc() {
   return <><main id="top"><Hero />
-    <Book /><How /><Currencies />
+    <Book /><How />
     <section className="fit band rel" data-light="50,56,.6"><div className="w"><Title>Who the desk is for</Title>
       <div className="sides"><div><h3>We work with</h3><ul>{YES.map((x) => <li key={x}>{x}</li>)}</ul></div><div className="not"><h3>We turn away</h3><ul>{NO.map((x) => <li key={x}>{x}</li>)}</ul></div></div></div></section>
     <section className="band price" data-light="60,64,.6"><div className="w"><div className="fh"><Title>What it costs</Title><p className="lead">These are the published desk rates for each membership. Pricing on large volume is negotiated with the desk.</p></div>

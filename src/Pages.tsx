@@ -18,7 +18,7 @@ const ALL: Record<string, QA> = {
   who: ["Who can open an account?", "People and businesses that meet the eligibility and compliance requirements. You must be at least 18, have an invitation from a member, and complete identity verification."],
   time: ["How long does it take?", "Most applications are reviewed in 1 to 3 business days once every document is in. Some take longer when more checks are needed."],
   cost: ["What does it cost?", <>You pay once to activate a membership, from $75 for Core to $1,000 for Black. After that you pay the published fees. <a href="/fees">Work out a fee</a>.</>],
-  crypto: ["Which digital assets can I use?", "USDT and USDC. They sit in a crypto wallet beside your eWallet. When you want to spend, TMX converts them to dollars and loads your card in one flow."],
+  crypto: ["Which digital assets can I use?", "USDT and USDC are the main ones, and they sit in a crypto wallet beside your eWallet. The Crypto page shows the wider list, which is to be confirmed. When you want to spend, TMX converts them to dollars and loads your card in one flow."],
   phone: ["Can I pay with my phone?", "Yes. Add your virtual card to Apple Pay or Google Pay."],
   where: ["Are TMX cards supported in my country?", <>TMX cards are supported in more than 150 countries. <a href="/#countries">Check yours on the map</a>.</>],
   size: ["What if I need to trade a large amount?", <>Use the <a href="/otc">OTC desk</a>. It opens at $5,000 and quotes one price for the whole trade.</>],

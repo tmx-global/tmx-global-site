@@ -2,6 +2,7 @@
 // the gold folds into the card, and the card opens into what the money buys. It plays by itself and can be dragged.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Faq } from "./Pages";
+import Currencies from "./Currencies";
 import Trade from "./Trade";
 import { calm, clamp, ease, useFrame, usePointer } from "./kit";
 import { Near, usd } from "./parts";
@@ -79,6 +80,6 @@ function Gold() {
   return <div className="fill" ref={ref} />;
 }
 export default function Crypto() {
-  return <main className="cxpage"><Conversion /><Trade /><Faq keys={["crypto", "size", "who", "time"]} />
+  return <main className="cxpage"><Conversion /><Trade /><Currencies /><Faq keys={["crypto", "size", "who", "time"]} />
     <section className="cxe rel"><Near className="cxw"><Gold /></Near><div className="w"><h2>Make your crypto useful</h2><a className="btn white" href="/#open">Open an account</a></div></section></main>;
 }

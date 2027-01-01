@@ -1,4 +1,4 @@
-// The currencies at the desk: the main ones in view, the rest behind a button.
+// The currencies on the Crypto page: the main ones in view, the rest behind a button.
 // Logos are from Web3 Icons (MIT). Anything without a confirmed logo shows its ticker instead.
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -49,7 +49,7 @@ export default function Currencies() {
     <AnimatePresence initial={false}>{open && <motion.div id="curall" className="cura" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: calm ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] }}>
       <label className="curf"><span>Find a currency</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or ticker" autoComplete="off" /></label>
       {shown.map(([g, l]) => <div className="curg" key={g}><h3>{g}</h3><ul>{l.map(([t, n]) => <li key={t} style={{ "--i": Math.min(at++, 40) } as React.CSSProperties}><Mark t={t} /><span><b>{t}</b>{n && <small>{n}</small>}</span></li>)}</ul></div>)}
-      <p className="curn" role="status">{!shown.length && "No match. Ask the desk about it."}</p>
+      <p className="curn" role="status">{!shown.length && "No match."}</p>
     </motion.div>}</AnimatePresence>
     <p className="note">What you can use depends on where you live. The full list is to be confirmed.</p></div></section>;
 }
