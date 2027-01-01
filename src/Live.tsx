@@ -36,7 +36,7 @@ function Intro() {
   const [on, set] = useState(false);
   if (on) return <div className="intro"><video src="/tmx-global.mp4" poster="/tmx-global.webp" controls autoPlay playsInline /></div>;
   return <div className="intro"><button type="button" onClick={() => set(true)} aria-label="Play the TMX Global film, two minutes">
-    <img src="/tmx-global.webp" alt="" width={1280} height={720} /><span className="play" aria-hidden="true"><i /></span><span className="len" aria-hidden="true">Watch the film<b>2 min</b></span></button></div>;
+    <picture><source media="(max-width:820px)" srcSet="/tmx-global-phone.webp" /><img src="/tmx-global.webp" alt="" width={1280} height={720} /></picture><span className="play" aria-hidden="true"><i /></span><span className="len" aria-hidden="true">Click to watch the video</span></button></div>;
 }
 
 /** The opening: the headline over the Atlantic at night, with one payment crossing it at a time. */
