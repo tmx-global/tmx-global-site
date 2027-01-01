@@ -12,8 +12,8 @@ float edge=smoothstep(0.,.35,1.-abs(gl_FragCoord.x/R.x*2.-1.))*smoothstep(0.,.12
 col=clamp(col,0.,1.);gl_FragColor=vec4(col,max(col.r,max(col.g,col.b)));}`;
 /** "at" gives how far open the door should be, 0 to 1. The door eases toward it, and leans a little with the pointer. */
 export default function Doorway({ at }: { at: () => number }) {
-  const box = useRef<HTMLDivElement>(null), leaf = useRef<HTMLDivElement>(null), a = useRef(0), p = usePointer(box);
-  useFrame(box, () => { const to = clamp(at() + (p.current.on && at() > 0.05 ? 0.07 * (p.current.x - 0.5) : 0)); a.current += (to - a.current) * (calm ? 1 : 0.07); if (leaf.current) leaf.current.style.transform = `rotateY(${(-a.current * 1.36 * 180) / Math.PI}deg)`; });
+  const box = useRef<HTMLDivElement>(null), leaf = useRef<HTMLDivElement>(null), a = useRef(0), last = useRef(0), p = usePointer(box);
+  useFrame(box, () => { const now = performance.now(), dt = Math.min(0.05, (now - last.current) / 1000); last.current = now; const to = clamp(at() + (p.current.on && at() > 0.05 ? 0.07 * (p.current.x - 0.5) : 0)); a.current += (to - a.current) * (calm ? 1 : 1 - Math.exp(-dt * 7.5)); if (leaf.current) leaf.current.style.transform = `rotateY(${(-a.current * 1.36 * 180) / Math.PI}deg)`; });
   return <div className="door" ref={box} aria-hidden="true"><Near className="fill"><Shader frag={LIGHT} at={() => a.current} /></Near><div className="leafbox"><div className="leaf" ref={leaf}><b>TMX</b><i /><span>Black</span></div></div></div>;
 }
 /** How far an element has come into view, eased for the door. */
