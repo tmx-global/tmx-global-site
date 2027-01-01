@@ -31,11 +31,20 @@ export function Account() {
   </div>;
 }
 
+/** The two minute film. It shows a still with a play button and loads nothing until it is pressed. */
+function Intro() {
+  const [on, set] = useState(false);
+  if (on) return <div className="intro"><video src="/tmx-global.mp4" poster="/tmx-global.webp" controls autoPlay playsInline /></div>;
+  return <div className="intro"><button type="button" onClick={() => set(true)} aria-label="Play the TMX Global film, two minutes">
+    <img src="/tmx-global.webp" alt="" width={1280} height={720} /><span className="play" aria-hidden="true"><i /></span><span className="len" aria-hidden="true">Watch the film<b>2 min</b></span></button></div>;
+}
+
 /** The opening: the headline over the Atlantic at night, with one payment crossing it at a time. */
 export default function Hero() {
   return <section className="hero4 world4 rel" data-light="50,82,.55|50,72,.55"><Routes />
     <div className="w"><Headline text="Finally, a platform for people who take banking seriously." />
       <Welcome /><p className="lead">Global accounts, cards and an OTC desk, built for serious money.</p>
+      <Intro />
       <div className="act"><Magnetic intensity={0.25} range={120}><a className="btn white" href="/#open">Open an account</a></Magnetic><a className="txt" href="#cards">See the cards</a></div></div><p className="eg">Example payments</p></section>;
 }
 /** The live example account, tilting flat as it scrolls into view. */
